@@ -1,0 +1,64 @@
+/* Celular: una sola columna. Se apaga en la "versión escritorio". */
+
+  .bar { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .bar > * { flex: none; }
+  .bar span, .bar #smaller, .bar #bigger, .bar #add, .bar #restore { display: none; }
+  body #book { grid-template-columns: minmax(0, 1fr) !important; padding: 10px !important; gap: 14px !important; }
+  .page, .sheet { aspect-ratio: auto !important; height: auto !important; min-width: 0; container-type: normal; }
+  .page.blank { display: none !important; }
+  .sheet { display: flex !important; flex-direction: column; overflow: hidden; }
+  .sheet > .band, .sheet > .spine, .sheet::after, .chapters button { pointer-events: auto; }
+  .sheet > .band, .sheet > .spine, .sheet::after, .film { display: none !important; }
+  .sheet > * { position: static !important; inset: auto !important; left: auto !important; top: auto !important; width: 100% !important; height: auto !important; max-width: none !important; margin: 0 !important; }
+  .sheet > .abs, .sheet > .steps, .sheet > .jobs, .sheet > .facts, .sheet > .cols { padding: 18px !important; }
+  .sheet > .slot { aspect-ratio: 4 / 3; }
+  .sheet > .slot.contain { aspect-ratio: 3 / 2; background: #fff; }
+  .sheet > .light { background: var(--accent); color: #fff; }
+  .sheet > .pin { position: static !important; display: flex; border-radius: 0; background: var(--navy); padding: 10px 18px !important; font-size: 13px; }
+  .sheet > .pin i { width: 7px; height: 7px; }
+  .sheet h1, .sheet h2 { font-size: 27px !important; line-height: 1.1 !important; margin: 8px 0 12px; white-space: normal; }
+  .sheet h3 { font-size: 18px !important; line-height: 1.25; }
+  .sheet p, .sheet dd, .sheet li, .sheet .small, .sheet .lead, .sheet .story-text, .sheet .sheet-text, .sheet .pitch, .sheet [data-t] { font-size: 16px !important; line-height: 1.55 !important; text-align: left; }
+  .sheet h2[data-t] { font-size: 27px !important; line-height: 1.1 !important; }
+  .sheet .eyebrow, .sheet dt, .sheet b { font-size: 12px !important; }
+  .sheet .num { font-size: 56px !important; }
+  .sheet .story-col, .sheet .sheet-side { display: block; }
+  .sheet .story-facts, .sheet .card-facts { margin-top: 14px; }
+  .sheet .story-facts svg { width: 22px; height: 22px; }
+  .sheet .rooms { gap: 8px; }
+  .sheet .rooms li { font-size: 13px !important; padding: 6px 12px; }
+  .sheet .jobs, .sheet .steps, .sheet .facts { display: flex !important; flex-direction: column; gap: 14px; }
+  .sheet .jobs li { display: block !important; }
+  .sheet .jobs span { display: block; }
+  .sheet .steps.process { border: 0; background: none; }
+  .sheet .steps.process li { border: 1px solid #d8d6d3; background: #faf7f6; }
+  .sheet .steps.process img { max-height: 230px; flex: none; }
+  .sheet .steps.process div { padding: 14px; min-height: 0; }
+  .sheet .steps.process span { font-size: 20px !important; }
+  .sheet > .glass, .sheet > .tags.over { display: flex; flex-wrap: wrap; gap: 10px; padding: 10px 18px !important; border-radius: 0; background: var(--navy); color: #fff; font-size: 13px !important; }
+  .sheet .counts b { font-size: 14px !important; }
+  .sheet .tags span { font-size: 13px !important; }
+  .sheet .card { display: block; }
+  .sheet .card-facts div { grid-template-columns: 1fr; gap: 2px; padding: 9px 0; }
+  .sheet .card-links { grid-template-columns: 1fr; gap: 10px; margin-top: 16px; }
+  .sheet .card-links a { padding: 12px 16px; border-radius: 12px; min-height: 48px; }
+  .sheet .card-links span { font-size: 16px; }
+  .sheet .hero { height: auto !important; padding: 28px 18px !important; }
+  .sheet .hero .hero-title, .sheet .hero .hero-outline { font-size: 11.5vw !important; }
+  .sheet .hero-hand { font-size: 22px !important; }
+  .anim .sheet .ch, .anim .sheet .tw, .anim .sheet :is(.rise, .num, .col, .steps li, h1) { opacity: 1 !important; translate: none !important; filter: none !important; animation: none !important; }
+  .glass, .pin { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .slot img, .pin i { animation: none !important; }
+  .slot .tools { display: none !important; }
+  .anim .page, .anim .slot { opacity: 1 !important; }
+  .sheet .facts > div { display: block !important; padding: 9px 0 !important; }
+  .sheet .facts > div dd { margin: 3px 0 0; }
+  .sheet .steps.process .small { font-size: 15px !important; margin-top: 8px; }
+  .sheet .steps.process h3 { font-size: 18px !important; }
+  .page { content-visibility: auto; contain-intrinsic-size: auto 800px; }
+  .sheet > .slot { position: relative !important; overflow: hidden; flex: none; }
+  .anim .sheet .hero-hand { animation: none !important; clip-path: none !important; opacity: 1 !important; }
+  .sheet .hero .typing { position: static; margin-top: 14px; font-size: 16px !important; text-align: left; }
+
+.sheet .hero .hero-hand { font-size: 27px !important; }
+.sheet .hero .hero-spec { font-size: 15px !important; }

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>José Miguel Reina · Architecture Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<meta name="theme-color" content="#425d8c">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;600;700&family=Caveat:wght@500&family=Inter:ital,opsz,wght@0,14..32,300..800;1,14..32,300..800&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="motion.css">
+<link rel="stylesheet" href="phone.css" id="phone-css" media="screen and (max-width: 700px) and (orientation: portrait)">
+<script>/* "Versión escritorio" elegida en un teléfono */
+try { if (localStorage.getItem("nova:desktop") === "1" && Math.min(screen.width, screen.height) <= 700) {
+  document.documentElement.classList.add("desk");
+  document.getElementById("phone-css").media = "not all";
+} } catch (e) {}</script>
+</head>
+<body>
+<header class="bar">
+  <i id="progress" aria-hidden="true"></i>
+  <strong>NOVA</strong>
+  <span id="status" role="status" data-ui="Click any photo to enlarge it. Drag a photo onto a frame to replace it.|Haz clic en una foto para ampliarla. Arrastra una foto sobre un recuadro para cambiarla."></span>
+  <button id="smaller" type="button" class="ghost" aria-label="Smaller / Más pequeño">−</button>
+  <button id="bigger" type="button" class="ghost" aria-label="Bigger / Más grande">+</button>
+  <button id="lang" type="button" data-ui="Español|English"></button>
+  <a class="btn" href="media/CV-Jose-Miguel-Reina.pdf" target="_blank" rel="noopener" data-ui="View CV|Ver CV"></a>
+  <a class="btn" href="media/CV-Jose-Miguel-Reina.pdf" download data-ui="Download CV|Descargar CV"></a>
+  <a class="btn" href="mailto:icebergtech130@gmail.com" data-ui="Contact|Contacto"></a>
+  <button id="short" type="button" data-ui="Recruiter PDF|PDF para reclutador"></button>
+  <button id="pdf" type="button" data-ui="Full PDF|PDF completo"></button>
+  <button id="add" type="button" class="ghost" data-ui="+ Add photos|+ Añadir fotos"></button>
+  <button id="restore" type="button" class="ghost" data-ui="Restore originals|Restaurar originales"></button>
+</header>
+<main id="book"></main>
+<input id="file" type="file" accept="image/*" multiple hidden>
+<dialog id="viewer" aria-label="Photo"><img alt=""></dialog>
+<script src="data.js" defer></script>
+<script src="story.js" defer></script>
+<script src="plans.js" defer></script>
+<script src="app.js" defer></script>
+<script src="book.js" defer></script>
+<script src="motion.js" defer></script>
+</body>
+</html>

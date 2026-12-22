@@ -18,7 +18,7 @@
     <select aria-label="${L("Go to section", "Ir a la sección")}"></select>
     <output></output>
     <button type="button" data-go="1" aria-label="${L("Next page", "Página siguiente")}">›</button>
-    <button type="button" class="toc" aria-label="${L("Contents", "Contenido")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <button type="button" class="toc" aria-label="${L("Menu", "Menú")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <button type="button" class="fs" aria-label="${L("Full screen", "Pantalla completa")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>`;
   document.body.append(nav);
   const select = nav.querySelector("select");
@@ -220,7 +220,7 @@
   nav.addEventListener("click", e => {
     const button = e.target.closest("button");
     if (button?.dataset.go) step(Number(button.dataset.go));
-    else if (button?.classList.contains("toc")) go(3);
+    else if (button?.classList.contains("toc")) openMenu();
     else if (button?.classList.contains("fs")) fullscreen();
   });
   select.addEventListener("change", () => go(Number(select.value)));
@@ -346,6 +346,107 @@
     wide.addEventListener("click", fullscreen);
     toggle.before(wide);
   }
+
+  /* Menú NOVA STUDIO: escondido hasta que se pide; salta a cualquier sección, proyecto u hoja. */
+  const menu = document.createElement("dialog");
+  menu.className = "menu";
+  menu.setAttribute("aria-label", "NOVA STUDIO");
+  document.body.append(menu);
+
+  /* Hoja que se está mirando, también en la columna del celular. */
+  const here = () => {
+    if (on) return index;
+    const at = pages.findIndex(page => page.getBoundingClientRect().bottom > innerHeight / 2);
+    return Math.max(0, at);
+  };
+  function jump(to) {
+    menu.close();
+    if (on) return go(to);
+    index = to;
+    const show = () => pages[to].scrollIntoView({ behavior: "instant" });
+    show();
+    setTimeout(show, 180); // las hojas aún sin dibujar cambian de alto al llegar
+  }
+  function el(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text) node.textContent = text;
+    return node;
+  }
+  function link(to, text, cls, now) {
+    const button = el("button", cls, text);
+    button.type = "button";
+    if (now) button.setAttribute("aria-current", "page");
+    button.addEventListener("click", () => jump(to));
+    return button;
+  }
+  function openMenu() {
+    finishTurn?.();
+    const at = here();
+    const starts = sections.map(([i]) => i).sort((a, b) => a - b);
+    const end = i => starts.find(s => s > i) ?? pages.length;
+    const current = [...starts].reverse().find(i => i <= at);
+    const projects = DATA.projects.map(p => pages.findIndex(page => page.id === p.id));
+    const chips = list => {
+      const row = el("div", "menu-row");
+      list.forEach(([i, label]) => row.append(link(i, label, "chip", i === current)));
+      return row;
+    };
+    const head = el("header");
+    const close = el("button", "menu-close", "×");
+    close.type = "button";
+    close.setAttribute("aria-label", L("Close", "Cerrar"));
+    close.addEventListener("click", () => menu.close());
+    head.append(el("strong", "", "NOVA STUDIO"), close);
+    const body = el("div", "menu-body");
+    body.append(chips(sections.filter(([i]) => i < projects[0])), el("h2", "", L("Projects", "Proyectos")));
+    DATA.projects.forEach((p, n) => {
+      const first = projects[n];
+      const item = el("div", "menu-project");
+      const top = link(first, "", "menu-title", at === first);
+      const img = el("img");
+      img.alt = "";
+      img.loading = "lazy";
+      img.src = pages[first].querySelector("img")?.src || "";
+      top.append(img, el("span", "", p.title));
+      const more = el("button", "menu-more", "⌄");
+      more.type = "button";
+      more.setAttribute("aria-label", `${L("Pages of", "Hojas de")} ${p.title}`);
+      const list = el("div", "menu-pages");
+      for (let i = first; i < end(first); i++) {
+        const title = pages[i].querySelector(".sheet h2")?.textContent.replace(/\s+/g, " ").trim();
+        list.append(link(i, i === first ? L("Overview", "Presentación") : title || `${L("Page", "Hoja")} ${i + 1}`, "", i === at));
+      }
+      const open = value => { list.hidden = !value; more.setAttribute("aria-expanded", value); };
+      open(current === first);
+      more.addEventListener("click", () => open(list.hidden));
+      item.append(top, more, list);
+      body.append(item);
+    });
+    body.append(el("h2", "", L("More", "Más")), chips(sections.filter(([i]) => i > projects.at(-1))));
+    const files = el("div", "menu-row");
+    [["media/CV-Jose-Miguel-Reina.pdf", L("View CV", "Ver CV")], ["pdf/Jose-Miguel-Reina-Portfolio-Short.pdf", L("Recruiter PDF", "PDF para reclutador")]].forEach(([href, text]) => {
+      const a = el("a", "chip", text);
+      a.href = href;
+      a.target = "_blank";
+      a.rel = "noopener";
+      files.append(a);
+    });
+    body.append(files);
+    menu.replaceChildren(head, body);
+    menu.showModal();
+    close.focus();
+    body.querySelector('.menu-pages [aria-current]')?.scrollIntoView({ block: "center" });
+  }
+  menu.addEventListener("click", e => { if (e.target === menu) menu.close(); }); // tocar fuera cierra
+
+  const brand = el("button", "brand");
+  brand.type = "button";
+  brand.setAttribute("aria-haspopup", "dialog");
+  brand.innerHTML = `<span aria-hidden="true">☰</span> NOVA<i> STUDIO</i>`;
+  brand.addEventListener("click", openMenu);
+  document.querySelector(".bar strong").replaceChildren(brand);
+  document.querySelector(".bar [data-menu]")?.addEventListener("click", openMenu);
 
   setView(on);
   immerse();

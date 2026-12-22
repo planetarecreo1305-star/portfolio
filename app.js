@@ -606,9 +606,9 @@ if (IS_PHONE) {
   };
   const quick = document.createElement("nav");
   quick.className = "quick";
-  quick.innerHTML = `<button type="button" data-to="3">${L("Projects", "Proyectos")}</button>
+  quick.innerHTML = `<button type="button" data-menu aria-haspopup="dialog">${L("Projects", "Proyectos")}</button>
     <button type="button" data-to="${book.children.length - 1}">${L("Contact / CV", "Contacto / CV")}</button>
     <a href="pdf/Jose-Miguel-Reina-Portfolio-Short.pdf" download>PDF</a>`;
-  quick.addEventListener("click", e => { const b = e.target.closest("button"); if (b) goTo(Number(b.dataset.to)); });
+  quick.addEventListener("click", e => { const b = e.target.closest("button[data-to]"); if (b) goTo(Number(b.dataset.to)); });
   document.querySelector(".bar").append(quick);
 }

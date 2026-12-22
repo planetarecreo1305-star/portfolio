@@ -17,7 +17,9 @@
   nav.innerHTML = `<button type="button" data-go="-1" aria-label="${L("Previous page", "Página anterior")}">‹</button>
     <select aria-label="${L("Go to section", "Ir a la sección")}"></select>
     <output></output>
-    <button type="button" data-go="1" aria-label="${L("Next page", "Página siguiente")}">›</button>`;
+    <button type="button" data-go="1" aria-label="${L("Next page", "Página siguiente")}">›</button>
+    <button type="button" class="toc" aria-label="${L("Contents", "Contenido")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <button type="button" class="fs" aria-label="${L("Full screen", "Pantalla completa")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>`;
   document.body.append(nav);
   const select = nav.querySelector("select");
   const output = nav.querySelector("output");
@@ -43,7 +45,7 @@
   function update() {
     pages.forEach((page, i) => {
       page.classList.toggle("current", i === index);
-      if (i !== index) page.classList.remove("play", "revealed");
+      if (i !== index) page.classList.remove("play", "revealed", "instant");
     });
     pages[index].classList.add("in");
     [index - 1, index, index + 1].forEach(eager);
@@ -109,15 +111,14 @@
     go(index + dir);
   }
 
-  function go(to) {
-    to = Math.min(pages.length - 1, Math.max(0, to));
-    if (turning || to === index) return;
-    const from = pages[index];
-    const next = pages[to];
-    const forward = to > index;
-    index = to;
-    if (still.matches) { update(); return play(); }
+  let finishTurn = null; // cierra de golpe el giro en curso
 
+  /* Arma la hoja que gira hacia `to` y devuelve cómo moverla y cómo soltarla. */
+  function leafTo(to) {
+    const back = index;
+    const from = pages[back];
+    const next = pages[to];
+    const forward = to > back;
     turning = true;
     eager(to);
     next.classList.add("in");
@@ -134,16 +135,38 @@
     rear.classList.add("face", "rear");
     leaf.append(front, rear);
     stage.append(fixed, leaf);
+    index = to;
     update();
     next.append(stage);
 
-    const turn = leaf.animate(
-      [{ transform: "rotateY(0deg)" }, { transform: `rotateY(${forward ? -180 : 180}deg)` }],
-      { duration: 850, easing: "cubic-bezier(.45,.05,.25,1)", fill: "forwards" });
-    let finished = false;
-    const done = () => { if (finished) return; finished = true; stage.remove(); turning = false; play(); };
-    turn.finished.then(done, done);
-    setTimeout(done, 1100); // respaldo: en segundo plano la animación puede quedar detenida
+    const angle = p => `rotateY(${(forward ? -180 : 180) * p}deg)`;
+    let at = 0;
+    function settle(commit, duration = 620) {
+      const turn = leaf.animate([{ transform: angle(at) }, { transform: angle(commit ? 1 : 0) }],
+        { duration, easing: at ? "cubic-bezier(.22,.8,.3,1)" : "cubic-bezier(.45,.05,.25,1)", fill: "forwards" });
+      let finished = false;
+      const done = () => {
+        if (finished) return;
+        finished = true;
+        finishTurn = null;
+        stage.remove();
+        turning = false;
+        if (!commit) { index = back; from.classList.add("instant"); update(); }
+        play();
+      };
+      finishTurn = done;
+      turn.finished.then(done, done);
+      setTimeout(done, duration + 250); // respaldo: en segundo plano la animación puede quedar detenida
+    }
+    return { drag(p) { at = p; leaf.style.transform = angle(p); }, settle };
+  }
+
+  function go(to) {
+    to = Math.min(pages.length - 1, Math.max(0, to));
+    finishTurn?.();
+    if (turning || to === index) return;
+    if (still.matches) { index = to; update(); return play(); }
+    leafTo(to).settle(true);
   }
 
   function setView(value) {
@@ -194,7 +217,12 @@
     if (seen >= 0) index = seen;
   }, { passive: true });
 
-  nav.addEventListener("click", e => { if (e.target.dataset.go) step(Number(e.target.dataset.go)); });
+  nav.addEventListener("click", e => {
+    const button = e.target.closest("button");
+    if (button?.dataset.go) step(Number(button.dataset.go));
+    else if (button?.classList.contains("toc")) go(3);
+    else if (button?.classList.contains("fs")) fullscreen();
+  });
   select.addEventListener("change", () => go(Number(select.value)));
   book.addEventListener("click", e => {
     const jump = e.target.closest("[data-jump]");
@@ -216,13 +244,43 @@
     else return;
     e.preventDefault();
   });
-  let start = null;
-  book.addEventListener("touchstart", e => { start = e.touches[0]; }, { passive: true });
-  book.addEventListener("touchend", e => {
-    const end = e.changedTouches[0];
-    const d = end.clientX - start.clientX;
-    if (on && Math.abs(d) > 50) step(d < 0 ? 1 : -1);
-  }, { passive: true });
+  /* La hoja sigue al dedo; al soltar decide según la distancia y el impulso. */
+  let swipe = null;
+  book.addEventListener("pointerdown", e => {
+    if (!on || e.pointerType === "mouse" || !e.isPrimary || (window.visualViewport?.scale || 1) > 1.05) return;
+    swipe = { id: e.pointerId, x: e.clientX, y: e.clientY, last: e.clientX, when: e.timeStamp, speed: 0, p: 0 };
+  });
+  book.addEventListener("pointermove", e => {
+    if (!swipe || e.pointerId !== swipe.id) return;
+    const dx = e.clientX - swipe.x;
+    if (!swipe.dir) {
+      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(e.clientY - swipe.y)) return;
+      finishTurn?.();
+      swipe.dir = dx < 0 ? 1 : -1;
+      swipe.x = e.clientX;
+      const page = pages[index];
+      const panel = page.querySelector(".open-col") && (swipe.dir > 0) !== page.classList.contains("revealed");
+      if (!panel && !still.matches && pages[index + swipe.dir]) swipe.leaf = leafTo(index + swipe.dir);
+      try { book.setPointerCapture(e.pointerId); } catch {}
+    }
+    swipe.speed = (e.clientX - swipe.last) / Math.max(1, e.timeStamp - swipe.when);
+    swipe.last = e.clientX;
+    swipe.when = e.timeStamp;
+    swipe.p = Math.min(1, Math.max(0, -swipe.dir * (e.clientX - swipe.x) / (book.clientWidth * .8)));
+    swipe.leaf?.drag(swipe.p);
+  });
+  function release(e) {
+    if (!swipe || e.pointerId !== swipe.id) return;
+    const { dir, leaf, p, speed, when, x, last } = swipe;
+    swipe = null;
+    if (!dir) return;
+    const flick = e.timeStamp - when < 90 ? -dir * speed : 0; // px/ms en el sentido del giro
+    const commit = e.type === "pointerup" && (flick > .35 || (flick > -.35 && p > .35));
+    if (leaf) leaf.settle(commit, Math.max(180, 520 * (commit ? 1 - p : p)));
+    else if (e.type === "pointerup" && -dir * (last - x) > 30) step(dir);
+  }
+  book.addEventListener("pointerup", release);
+  book.addEventListener("pointercancel", release);
   addEventListener("scroll", () => { if (on) progress.style.transform = `scaleX(${index / (pages.length - 1)})`; }, { passive: true });
   addEventListener("beforeprint", () => book.querySelectorAll("img").forEach(img => { img.loading = "eager"; }));
 
@@ -243,7 +301,54 @@
     quietUntil = now + 900;
   }, { passive: false });
 
+  /* Pantalla completa. El iPhone no la permite en páginas: ahí se explica cómo lograrla. */
+  const root = document.documentElement;
+  const enter = root.requestFullscreen || root.webkitRequestFullscreen;
+  const filled = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const installed = navigator.standalone || matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches;
+  const sideways = matchMedia("(orientation: landscape) and (max-height: 500px) and (pointer: coarse)");
+  const tip = document.createElement("p");
+  tip.className = "tip";
+  tip.setAttribute("role", "status");
+  document.body.append(tip);
+  let tipTimer;
+  function say(text) {
+    tip.textContent = text;
+    tip.classList.add("show");
+    clearTimeout(tipTimer);
+    tipTimer = setTimeout(() => tip.classList.remove("show"), 4500);
+  }
+  async function fullscreen() {
+    if (filled()) return (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    if (!enter) return say(L("On iPhone: turn it sideways. To hide Safari too, tap Share, then “Add to Home Screen”.", "En iPhone: gíralo. Para quitar también Safari, toca Compartir y «Añadir a pantalla de inicio»."));
+    try {
+      await enter.call(root, { navigationUI: "hide" });
+      if (IS_PHONE) await screen.orientation?.lock?.("landscape");
+    } catch {} // tabletas y computadoras no permiten fijar la orientación
+  }
+  const immerse = () => {
+    root.classList.toggle("immersive", on && !!(filled() || sideways.matches));
+    nav.querySelector(".fs").hidden = !!installed;
+    setTimeout(fitText, 250);
+  };
+  ["fullscreenchange", "webkitfullscreenchange"].forEach(type => document.addEventListener(type, immerse));
+  sideways.addEventListener("change", immerse);
+  upright.addEventListener("change", immerse);
+  toggle.addEventListener("click", immerse);
+  addEventListener("keydown", e => {
+    if (e.key.toLowerCase() === "f" && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest?.("[contenteditable], select, input, dialog")) fullscreen();
+  });
+  if (IS_PHONE && !installed) {
+    const wide = document.createElement("button");
+    wide.type = "button";
+    wide.className = "wide";
+    wide.textContent = L("Full screen", "Pantalla completa");
+    wide.addEventListener("click", fullscreen);
+    toggle.before(wide);
+  }
+
   setView(on);
+  immerse();
   setTimeout(play, 100);
 })();
 
@@ -251,6 +356,6 @@
 if (IS_PHONE) {
   const more = document.createElement("div");
   more.className = "more";
-  more.append(...[document.querySelector(".bar .device"), document.getElementById("lang")].filter(Boolean));
+  more.append(...[document.querySelector(".bar .wide"), document.querySelector(".bar .device"), document.getElementById("lang")].filter(Boolean));
   book.before(more);
 }

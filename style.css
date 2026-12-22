@@ -417,3 +417,25 @@ html.phone body.book .more { position: fixed; top: 52px; left: 0; right: 0; z-in
 @media (orientation: landscape) { html.phone body.book .more { display: none; } }
 body .col i { aspect-ratio: 10 / 27 !important; }
 .sheet .cols .col i { aspect-ratio: 4 / 5 !important; }
+
+/* Pantalla completa y teléfono de lado: solo la revista, controles en los márgenes */
+body.book #book { touch-action: pan-y pinch-zoom; }
+.anim body.book .page.instant * { animation-duration: 0s !important; animation-delay: 0s !important; }
+.pager svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+.pager .toc { display: none; }
+.tip { position: fixed; z-index: 9; left: 50%; bottom: 72px; translate: -50% 8px; width: max-content; max-width: min(92vw, 440px); margin: 0; padding: 10px 16px; border-radius: 14px; background: var(--navy); color: #fff; font: 600 14px/1.4 var(--body); text-align: center; opacity: 0; pointer-events: none; transition: opacity .25s, translate .25s; }
+.tip.show { opacity: 1; translate: -50% 0; }
+html.immersive, html.immersive body { overflow: hidden; overscroll-behavior: none; background: #101f30; }
+html.immersive .bar, html.immersive .more { display: none !important; }
+html.immersive body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+html.immersive body.book #book { position: fixed; left: 50%; top: 50%; translate: -50% -50%; margin: 0; padding: 0 !important; grid-template-columns: minmax(0, 1fr) !important; width: min(calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right)), calc(100dvh * 16 / 9)); box-shadow: none; }
+html.immersive body.book .pager { display: block; position: fixed; inset: 0; width: auto; height: auto; padding: 0; transform: none; translate: none; scale: 1; background: none !important; border: 0; border-radius: 0; box-shadow: none; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; pointer-events: none; }
+html.immersive body.book .pager button { position: absolute; width: 44px; height: 44px; margin: 0; padding: 0; border-radius: 50%; background: rgba(21,41,63,.6); color: #fff; font-size: 24px; pointer-events: auto; }
+html.immersive body.book .pager button:disabled { opacity: .25; }
+html.immersive body.book .pager button[hidden] { display: none; }
+html.immersive body.book .pager [data-go="-1"] { left: max(8px, env(safe-area-inset-left)); top: calc(50% - 22px); }
+html.immersive body.book .pager [data-go="1"] { right: max(8px, env(safe-area-inset-right)); top: calc(50% - 22px); }
+html.immersive body.book .pager .toc { display: block; left: max(8px, env(safe-area-inset-left)); top: 8px; }
+html.immersive body.book .pager .fs { right: max(8px, env(safe-area-inset-right)); top: 8px; }
+html.immersive body.book .pager select { display: none; }
+html.immersive body.book .pager output { display: block; position: absolute; right: max(8px, env(safe-area-inset-right)); bottom: max(8px, env(safe-area-inset-bottom)); min-width: 44px; color: #fff; font: 600 11px var(--head); text-align: center; text-shadow: 0 1px 3px #000; }

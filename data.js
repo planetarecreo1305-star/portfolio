@@ -341,7 +341,7 @@ window.NOVA = {
       "335 m²"
      ]
     ],
-    "desc": "A two-story house on the foothills of the Andes, with exposed timber framing, gabled clay-tile roofs and a stone base that anchors the volume to the terrain. Running balconies and large windows open every room toward the landscape of Otavalo.",
+    "desc": "A three-level house on the foothills of the Andes, with exposed timber framing, gabled clay-tile roofs and a stone base that anchors the volume to the terrain. Running balconies and large windows open every room toward the landscape of Otavalo.",
     "tags": [
      "Residential",
      "Timber and stone",
@@ -1123,7 +1123,7 @@ window.NOVA = {
       "335 m²"
      ]
     ],
-    "desc": "Una casa de dos plantas en las faldas de los Andes, con estructura de madera vista, cubiertas de teja de barro a dos aguas y un zócalo de piedra que ancla el volumen al terreno. Los balcones corridos y los grandes ventanales abren cada ambiente hacia el paisaje de Otavalo.",
+    "desc": "Una casa de tres niveles en las faldas de los Andes, con estructura de madera vista, cubiertas de teja de barro a dos aguas y un zócalo de piedra que ancla el volumen al terreno. Los balcones corridos y los grandes ventanales abren cada ambiente hacia el paisaje de Otavalo.",
     "tags": [
      "Residencial",
      "Madera y piedra",

@@ -394,3 +394,26 @@ html.phone .slot .tools { display: none !important; } /* editar fotos se hace en
 .sheet .hero .hero-spec { font-weight: 700; font-size: 1.45cqw; opacity: 1; }
 /* Versión pública: solo consulta, sin herramientas de edición */
 html.public #add, html.public #restore, html.public #status, html.public .slot .tools { display: none !important; }
+
+/* Comparación dibujo, visualización y obra */
+.compare { left: 3%; right: 3%; top: 26%; bottom: 7%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4cqw; }
+.compare figure { margin: 0; display: flex; flex-direction: column; min-height: 0; }
+.compare img { width: 100%; flex: 1; min-height: 0; object-fit: cover; }
+.compare img.contain { object-fit: contain; background: #f4f1ec; }
+.compare figcaption { padding-top: .9cqw; font-size: 1.15cqw; line-height: 1.35; }
+.compare figcaption b { display: block; font: 700 1.5cqw var(--head); }
+.col .col-role { display: block; font-weight: 600; }
+/* Barra del teléfono: tres accesos fijos, sin desplazamiento */
+.quick { display: none; }
+.more { display: none; }
+html.phone .bar { flex-wrap: nowrap; overflow: visible; }
+html.phone .bar > :not(.quick):not(strong):not(#progress) { display: none !important; }
+html.phone .bar .quick { display: flex; flex: 1; gap: 6px; }
+html.phone .quick > * { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 40px; padding: 6px 8px; font: 700 13px var(--head); color: #fff; background: var(--accent); border: 0; text-decoration: none; white-space: nowrap; }
+html.phone .quick a { flex: .6; background: #fff; color: var(--navy); }
+html.phone .more { display: flex; justify-content: center; gap: 8px; padding: 8px; }
+html.phone .more button { min-height: 36px; padding: 6px 14px; border: 1px solid var(--navy); background: none; color: var(--navy); font: 700 13px var(--head); }
+html.phone body.book .more { position: fixed; top: 52px; left: 0; right: 0; z-index: 4; }
+@media (orientation: landscape) { html.phone body.book .more { display: none; } }
+body .col i { aspect-ratio: 10 / 27 !important; }
+.sheet .cols .col i { aspect-ratio: 4 / 5 !important; }

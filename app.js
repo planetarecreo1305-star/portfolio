@@ -90,7 +90,7 @@ const contents = ranges => {
   const column = (p, i) => `<a class="col${SHORT.includes(p.id) ? " core" : ""}" href="#${p.id}">
     <span class="col-num">${String(i + 1).padStart(2, "0")}</span><i data-thumb="${p.id}-hero"></i>
     <span class="col-head"><b>${esc(p.title)}</b><em>${ranges[i]}</em></span>
-    <small>${esc(p.year)}</small><small>${esc(p.kind)}</small></a>`;
+    <small>${esc(p.kind)} · ${esc(p.year)}</small><small class="col-role">${p.id === "casa-imbaya" ? L("Design · Renders · Site supervision", "Diseño · Renders · Dirección de obra") : L("Design · Documentation · Renders", "Diseño · Proyecto · Renders")}</small></a>`;
   const half = Math.ceil(DATA.projects.length / 2);
   const cols = DATA.projects.map(column);
   return at(3, 6, 40, `<h2 class="content-title">${L("Contents", "Contenido")}</h2>`) +
@@ -221,10 +221,19 @@ const project = (p, i) => {
   const sheets = p.sheets.filter(s => !/esquema-volumetrico|planta-baja/.test(s.src));
   return [
     { id: p.id, html: opening(info, i), core },
+    ...(p.id === "casa-imbaya" ? [{ html: compare(info), core }] : []),
     ...extra.blocks.map((block, n) => ({ html: story(info, block, n, extra.blocks.length), core: core && (n < (p.id === "casa-imbaya" ? 2 : 1) || ["w2", "w9"].includes(block.imgs[0])) })),
-    ...sheets.map(sheet(p)).map((html, n) => ({ html, core: core && p.id === "casa-imbaya" && n === 0 })),
+    ...sheets.map(sheet(p)).map((html, n) => ({ html, core: false })),
   ];
 };
+
+/* La prueba más fuerte: lo dibujado, lo visualizado y lo construido, lado a lado. */
+const compare = p => heading(`${esc(p.title)} · ${L("Design to construction", "Del diseño a la obra")}`, L("Drawn, visualized, built", "Dibujado, visualizado, construido")) +
+  `<div class="abs compare">${[
+    ["media/img/imbaya/fachada-frontal.jpg", L("1 · Front elevation", "1 · Elevación frontal"), L("Proportions, levels and openings", "Proporciones, niveles y vanos"), "contain"],
+    ["media/img/casa-imbaya-hero.jpg", L("2 · Design visualization", "2 · Visualización del diseño"), L("Materials and light before construction", "Materiales y luz antes de la obra"), ""],
+    ["media/img/imbaya/obra-10-balcon-social.jpg", L("3 · Built work", "3 · Obra construida"), L("Site photograph of the completed house", "Fotografía de la casa terminada"), ""],
+  ].map(([src, t, note, fit]) => `<figure><img src="${src}" alt="${t}" class="${fit}"><figcaption><b>${t}</b><span>${note}</span></figcaption></figure>`).join("")}</div>`;
 
 const process_ = () =>
   heading(L("My process", "Cómo trabajo"), L("From concept to completion", "De la idea a la obra")) +
@@ -586,4 +595,20 @@ addEventListener("resize", () => { clearTimeout(refit); refit = setTimeout(fitTe
 if (PUBLIC) {
   document.documentElement.classList.add("public");
   book.querySelectorAll("[contenteditable]").forEach(el => el.removeAttribute("contenteditable"));
+}
+
+/* Celular: barra sin desplazamiento, con Proyectos, Contacto / CV y el PDF a un toque. */
+if (IS_PHONE) {
+  const goTo = index => {
+    const select = document.querySelector(".pager select");
+    if (document.body.classList.contains("book") && select) { select.value = index; select.dispatchEvent(new Event("change")); }
+    else book.children[index].scrollIntoView({ behavior: "instant" });
+  };
+  const quick = document.createElement("nav");
+  quick.className = "quick";
+  quick.innerHTML = `<button type="button" data-to="3">${L("Projects", "Proyectos")}</button>
+    <button type="button" data-to="${book.children.length - 1}">${L("Contact / CV", "Contacto / CV")}</button>
+    <a href="pdf/Jose-Miguel-Reina-Portfolio-Short.pdf" download>PDF</a>`;
+  quick.addEventListener("click", e => { const b = e.target.closest("button"); if (b) goTo(Number(b.dataset.to)); });
+  document.querySelector(".bar").append(quick);
 }

@@ -246,3 +246,11 @@
   setView(on);
   setTimeout(play, 100);
 })();
+
+/* En el teléfono, idioma y versión escritorio quedan fuera de la barra, arriba de la portada. */
+if (IS_PHONE) {
+  const more = document.createElement("div");
+  more.className = "more";
+  more.append(...[document.querySelector(".bar .device"), document.getElementById("lang")].filter(Boolean));
+  book.before(more);
+}

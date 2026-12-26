@@ -70,3 +70,5 @@
 .sheet > .cols { flex-wrap: wrap; row-gap: 18px; column-gap: 10px !important; }
 .sheet .cols .col { width: calc(50% - 5px) !important; }
 .sheet .cols .col i { aspect-ratio: 4 / 5; }
+
+.sheet .hero .hero-title { font-size: 9vw !important; white-space: normal; }

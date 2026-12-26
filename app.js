@@ -8,13 +8,13 @@ document.documentElement.lang = LANG;
 /* ---------- Plantillas (el contenido viene de data.js) ---------- */
 const DATA = { ...window.NOVA, ...window.NOVA[LANG] };
 const DEFAULTS = {};
-const SHORT = ["casa-imbaya", "marea-verde", "residencia-zamdel"]; // PDF para reclutador: 14 páginas
+const SHORT = ["casa-imbaya", "prizma-tower", "residencia-zamdel"]; // PDF para reclutador: 12 páginas
 /* En celular: fotos de 900 px y diseño en columna. */
 const PHONE_VIEW = !document.documentElement.classList.contains("desk") && matchMedia("screen and (max-width: 700px) and (orientation: portrait)").matches;
 const IS_PHONE = navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) <= 700;
 const PARAMS = new URLSearchParams(location.search);
 const PUBLIC = PARAMS.has("public") || !["localhost", "127.0.0.1", ""].includes(location.hostname);
-const ORDER = ["casa-imbaya", "marea-verde", "residencia-zamdel", "prizma-tower"];
+const ORDER = ["casa-imbaya", "prizma-tower", "residencia-zamdel", "marea-verde"];
 const rank = p => (ORDER.indexOf(p.id) + 1) || ORDER.length + 1;
 DATA.projects = [...DATA.projects].sort((x, y) => rank(x) - rank(y));
 const EMAIL = "icebergtech130@gmail.com", PHONE = "+593 96 789 0911";
@@ -34,10 +34,9 @@ const heading = (small, big) => at(6, 7, 80, `<div class="eyebrow">${small}</div
 /* Portada igual a la de la web: azul con cuadrícula. */
 const cover = () =>
   `<div class="hero">` +
-  text("v4-studio", "NOVA STUDIO", "h1", "hero-title") +
-  text("v4-word", L("ARCHITECTURE", "ARQUITECTURA"), "div", "hero-outline") +
-  text("v6-name", "José Miguel Reina", "div", "hero-hand") +
-  text("v6-spec", L("Architectural Visualization Specialist · 3D Artist · Architectural Designer", "Especialista en visualización arquitectónica · Artista 3D · Diseñador arquitectónico"), "div", "hero-sub hero-spec") +
+  text("v8-name", "José Miguel Reina", "h1", "hero-title") +
+  text("v8-spec", L("Architectural Visualization Specialist · 3D Artist · SketchUp & AutoCAD", "Especialista en visualización arquitectónica · Artista 3D · SketchUp y AutoCAD"), "div", "hero-sub hero-spec") +
+  text("v8-studio", L("NOVA STUDIO · Architecture", "NOVA STUDIO · Arquitectura"), "div", "hero-hand") +
   text("v6-based", L("Based in Ecuador (UTC−5), available for remote contracts.", "Con base en Ecuador (UTC−5), disponible para contratos remotos."), "div", "hero-sub") +
   `</div>` +
   slot("v2-cover", 0, 46, 100, 54, DATA.cover);
@@ -49,40 +48,47 @@ const about = () =>
   `<div class="abs rise fit" style="left:5%;top:9%;width:40%;height:82%">` + (
     `<div class="eyebrow">${L("About me", "Sobre mí")}</div>` +
     text("v5-about-h", L("Architectural designer, from first sketch to finished building", "Diseñador arquitectónico, del primer trazo a la obra terminada"), "h2", "story-title") +
-    text("v5-about-1", L("I design, document, visualize and build. On most of my built work I also lead construction, so one person safeguards the design intent from first sketch to final detail.",
-      "Diseño, proyecto, renderizo y construyo. En la mayoría de mis obras también dirijo la construcción, así la idea la cuida la misma persona desde el primer boceto hasta el último detalle en el sitio."), "p", "story-text") +
+    text("v5-about-1", L("I design, document and visualize, and I have supervised residential and commercial construction on site, so my drawings and models are made with building them in mind.",
+      "Diseño, proyecto y renderizo, y he supervisado obras residenciales y comerciales en sitio, así que dibujo y modelo pensando en cómo se construye."), "p", "story-text") +
     text("v5-about-2", L("Architecture is my passion. I keep sharpening my technical skills and use AI daily to adapt to the way architecture is now practiced.",
       "La arquitectura me apasiona. Sigo aprendiendo tecnología y uso la inteligencia artificial a diario, como una ventaja para adaptarme a la nueva forma de hacer arquitectura."), "p", "story-text")) + `</div>` +
   at(56, 16, 38,
-    `<div class="stat"><b>40+</b><span>${L("projects", "proyectos")}</span></div>` +
-    `<div class="stat"><b>15</b><span>${L("built", "ejecutados")}</span></div>` +
+    `<div class="stat"><b>${DATA.projects.length}</b><span>${L("case studies", "casos en este portafolio")}</span></div>` +
     `<ul class="stat-list">${[L("Design", "Diseño"), L("Architectural documentation", "Proyecto arquitectónico"), L("3D modeling and rendering", "Modelado 3D y renders"), L("Construction administration", "Dirección y ejecución de obra"), L("AI-assisted workflow", "Flujo de trabajo con IA")].map(x => `<li>${x}</li>`).join("")}</ul>`, "rise stats");
 
 const glance = () =>
   at(38, 8, 58, `<div class="eyebrow">${L("For hiring teams", "Para reclutadores")}</div><h2>${L("At a glance", "Resumen en 30 segundos")}</h2>`) +
   slot("v2-profile", 0, 0, 34, 100, DATA.profile) +
-  at(38, 25, 58, text("v5-pitch", L("Visualization specialist and architectural designer, from concept to construction: drawings, SketchUp models, photorealistic renderings, walkthroughs and site supervision for remote clients.",
-    "Especialista en visualización y diseñador arquitectónico, del concepto a la obra: planos, modelos SketchUp, renders, recorridos y dirección en sitio para clientes remotos."), "div", "pitch")) +
+  at(38, 25, 58, text("v5-pitch", L("Visualization specialist and architectural designer, from concept to construction: drawings, SketchUp models, photorealistic renderings, walkthroughs, backed by on-site construction supervision.",
+    "Especialista en visualización y diseñador arquitectónico, del concepto a la obra: planos, modelos SketchUp, renders y recorridos, con experiencia en supervisión de obra."), "div", "pitch")) +
   `<dl class="facts">${[
-    [L("Availability", "Disponibilidad"), L("Remote · 25–30 h/week", "Remoto · 25–30 h/semana")],
+    [L("Availability", "Disponibilidad"), L("Remote contracts · 30 h/week", "Contratos remotos · 30 h/semana")],
     [L("Time zone", "Zona horaria"), L("UTC−5, aligned with U.S. Eastern Standard Time", "UTC−5, igual que el este de EE. UU. (horario estándar)")],
-    [L("Languages", "Idiomas"), L("Spanish (native) · English (upper intermediate)", "Español (nativo) · Inglés (intermedio-alto)")],
+    [L("Languages", "Idiomas"), L("Spanish (native) · English (conversational)", "Español (nativo) · Inglés (conversacional)")],
     [L("Software", "Software"), "SketchUp · AutoCAD · Lumion · Enscape · V-Ray · Photoshop"],
-    [L("Education", "Título"), L("Architecture, Universidad Central del Ecuador, 2021", "Arquitectura, Universidad Central del Ecuador, 2021")],
+    [L("Education", "Título"), L("Architecture, Universidad Central del Ecuador, 2018–2022 · degree awarded 2024", "Arquitectura, Universidad Central del Ecuador, 2018–2022 · título 2024")],
     [L("Contact", "Contacto"), `${EMAIL} · ${PHONE}`],
   ].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
 
 const experience = () =>
   heading(L("Background", "Trayectoria"), L("Experience", "Experiencia")) +
   `<ol class="jobs">${[
-    [L("Jan 2023 – Jun 2024", "ene 2023 – jun 2024"), L("Site Superintendent & Construction Inspector", "Residente y fiscalizador de obra"), "Bastidas Arquitectos S.A.S.",
-      L("Supervised residential and commercial construction, coordinating quality control with architects and engineers from structure through finishes.", "Supervisión de obras residenciales y comerciales y control de calidad con arquitectos e ingenieros, desde la estructura hasta los acabados.")],
+    [L("Mar 2023 – Present", "mar 2023 – hoy"), L("Independent Architectural Design & Visualization", "Diseño y visualización independiente"), L("Self-employed · remote", "Independiente · remoto"),
+      L("SketchUp models, renderings and drawings; remote work for U.S. clients since 2024.", "Modelos SketchUp, renders y planos; trabajo remoto para clientes de EE. UU. desde 2024.")],
+    ["2024 – 2025", L("Civil Works Resident", "Residente de obra civil"), "Consorcio RBMJ",
+      L("Road work budgeting and earthworks supervision; support inspecting roads and sewerage.", "Presupuesto de rubros viales y supervisión de movimiento de tierras; apoyo en fiscalización de vías y alcantarillado.")],
     [L("Nov 2023 – Feb 2024", "nov 2023 – feb 2024"), L("Public Works Inspector", "Fiscalizador de obras"), "GAD Municipal de Chone",
-      L("Inspected municipal projects, verified quantities for progress payments, tracked schedules and prepared design proposals.", "Fiscalización de proyectos municipales, verificación de cantidades para planillas, seguimiento de avance y propuestas arquitectónicas.")],
+      L("Verified quantities for progress payments, tracked schedules and prepared design proposals.", "Verificación de cantidades para planillas, seguimiento de avance y propuestas.")],
+    ["2023 – 2024", L("Junior Architect (remote)", "Arquitecto junior (remoto)"), "Studio Jorge Ramón Arquitectos",
+      L("Urban project development, research and design proposals.", "Desarrollo de proyectos urbanos, investigación y propuestas.")],
+    ["2022 – 2024", L("Site Superintendent & Construction Inspector", "Residente y fiscalizador de obra"), "Bastidas Arquitectos S.A.S.",
+      L("Supervised residential and commercial construction from structure through finishes.", "Supervisión de obras residenciales y comerciales, de la estructura a los acabados.")],
+    [L("Jun 2022 – Dec 2022", "jun 2022 – dic 2022"), L("Construction Resident", "Residente de obra"), "NAOS Inmobiliaria · Constructora",
+      L("Assisted inspection of MIDUVI housing and Alba Green Park; structure and finishes.", "Apoyo en la fiscalización de vivienda MIDUVI y Alba Green Park; estructura y acabados.")],
+    [L("2021 – Present", "2021 – hoy"), L("Design & Construction Coordination", "Diseño y supervisión de obra"), "Studio Ayllu Design",
+      L("Studio started at university: residential design, permit drawings and cost estimates.", "Estudio creado en la universidad: diseño residencial, planos para permisos y presupuestos.")],
     [L("Jun 2021 – Mar 2022", "jun 2021 – mar 2022"), L("Renovation Design & Site Supervision", "Diseño y supervisión de remodelación"), "Garcés & Garcés Constructora",
-      L("Developed the interior concept for the Kilago Jewelry renovation and coordinated construction.", "Concepto interior para la remodelación de la joyería Kilago y coordinación de la obra.")],
-    ["", L("Design & Construction Coordination", "Diseño y supervisión de obra"), "Studio Ayllu Design",
-      L("Coordinated residential design, drawing production, permitting and cost estimating.", "Coordinación de diseño residencial, planos, trámites de permisos y presupuestos.")],
+      L("Interior concept and works coordination for the Kilago Jewelry renovation.", "Concepto interior y coordinación de obra de la joyería Kilago.")],
   ].map(([when, role, where, what]) => `<li><span>${when}</span><div><h3>${role}</h3><b>${where}</b><p>${what}</p></div></li>`).join("")}</ol>`;
 
 /* Índice en columnas: una mitad del libro por cada grupo de proyectos. */
@@ -90,7 +96,7 @@ const contents = ranges => {
   const column = (p, i) => `<a class="col${SHORT.includes(p.id) ? " core" : ""}" href="#${p.id}">
     <span class="col-num">${String(i + 1).padStart(2, "0")}</span><i data-thumb="${p.id}-hero"></i>
     <span class="col-head"><b>${esc(p.title)}</b><em>${ranges[i]}</em></span>
-    <small>${esc(p.kind)} · ${esc(p.year)}</small><small class="col-role">${p.id === "casa-imbaya" ? L("Design · Renders · Site supervision", "Diseño · Renders · Dirección de obra") : L("Design · Documentation · Renders", "Diseño · Proyecto · Renders")}</small></a>`;
+    <small>${esc([p.kind, p.year].filter(Boolean).join(" · "))}</small><small class="col-role">${p.id === "casa-imbaya" ? L("Design · Renders · Site supervision", "Diseño · Renders · Dirección de obra") : L("Design · 3D modeling · Renders", "Diseño · Modelado 3D · Renders")}</small></a>`;
   const half = Math.ceil(DATA.projects.length / 2);
   const cols = DATA.projects.map(column);
   return at(3, 6, 40, `<h2 class="content-title">${L("Contents", "Contenido")}</h2>`) +
@@ -206,33 +212,91 @@ const story = (p, block, n, total) => {
     }).join("");
 };
 
+/* Ficha de caso: lo que un reclutador necesita saber de un proyecto en una sola hoja. */
+const CASES = {
+  "casa-imbaya": { img: "media/img/imbaya/obra-01-balcon-terminado.jpg",
+    challenge: ["A family house on a sloping Andean site in a cool climate.", "Una casa familiar en un terreno andino en pendiente y de clima frío."],
+    year: ["2024 · built March 4 – December 20", "2024 · obra del 4 de marzo al 20 de diciembre"],
+    decision: ["Three levels with balconies and large openings toward the landscape; timber roof and a stone base.", "Tres niveles con balcones y grandes vanos al paisaje; cubierta de madera y zócalo de piedra."],
+    out: ["Elevations · 3D visualizations · construction photo record", "Elevaciones · visualizaciones 3D · registro fotográfico de obra"] },
+  "prizma-tower": { img: "media/img/prizma-tower-hero.jpg",
+    challenge: ["Combine work, café and housing in one building.", "Reunir trabajo, café y vivienda en un solo edificio."],
+    decision: ["Coworking and café at street level, apartments above with balconies facing the mountains.", "Coworking y café en planta baja; departamentos arriba con balcones hacia la montaña."],
+    out: ["Exterior and interior visualizations · typical floor plan", "Visualizaciones exteriores e interiores · planta tipo"] },
+  "residencia-zamdel": { img: "media/img/residencia-zamdel-render-01.jpg",
+    challenge: ["Privacy toward the street and an open social life toward the garden.", "Privacidad hacia la calle y vida social abierta al jardín."],
+    decision: ["A composed street front; living and dining open at the rear onto terrace and pool.", "Fachada reservada al frente; sala y comedor se abren atrás a terraza y piscina."],
+    out: ["Two floor plans · four elevations · 3D visualizations", "Dos plantas · cuatro fachadas · visualizaciones 3D"] },
+};
+const casefile = (p, info) => {
+  const c = CASES[p.id];
+  const meta = info.meta.map(([k, v]) => [k, v]);
+  if (c.year) meta[4] = [meta[4][0], pick(c.year)];
+  const rows = [...meta.slice(3, 5), meta[2], meta[0], meta[1],
+    [L("Challenge", "Problema"), pick(c.challenge)], [L("Design decision", "Decisión de diseño"), pick(c.decision)], [L("Deliverables", "Entregables"), pick(c.out)]];
+  return slot(`${p.id}-case`, 0, 0, 44, 100, { src: c.img }) +
+    `<div class="abs card casefile" style="left:44%;top:0;width:56%;height:100%">` +
+    `<div class="eyebrow">${L("Case study", "Caso de estudio")}</div><h2 class="card-title">${esc(p.title)}</h2>` +
+    `<dl class="card-facts">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></div>`;
+};
+
 /* "core" marca las páginas del PDF corto para reclutadores. */
 const project = (p, i) => {
   const core = SHORT.includes(p.id);
   const extra = window.STORY[p.id];
   const role = p.id === "casa-imbaya"
     ? L("Design, documentation, rendering and site supervision", "Diseño, proyecto, renders y dirección de obra")
-    : L("Design, documentation and rendering", "Diseño, proyecto y renders");
+    : L("Design, 3D modeling and rendering", "Diseño, modelado 3D y renders");
   const info = { ...p, meta: p.meta.map((row, n) => (n === 0 ? [row[0], role] : row)) };
   // Prizma: sin área ni planta baja hasta verificar esa lámina (calles que no son de Papallacta)
   if (p.id === "prizma-tower") info.meta = info.meta.filter(([, v]) => v !== "190 m²");
   if (extra.desc) info.desc = pick(extra.desc);
   if (!p.hero.video && p.closing?.video) info.hero = p.closing;
   const sheets = p.sheets.filter(s => !/esquema-volumetrico|planta-baja/.test(s.src));
+  const plan = s => /zamdel-(planta|fachadas)/.test(s.src);
   return [
-    { id: p.id, html: opening(info, i), core },
+    { id: p.id, html: opening(info, i), core: false },
+    ...(core ? [{ html: casefile(p, info), core }] : []),
     ...(p.id === "casa-imbaya" ? [{ html: compare(info), core }] : []),
-    ...extra.blocks.map((block, n) => ({ html: story(info, block, n, extra.blocks.length), core: core && (n < (p.id === "casa-imbaya" ? 2 : 1) || ["w2", "w9"].includes(block.imgs[0])) })),
-    ...sheets.map(sheet(p)).map((html, n) => ({ html, core: false })),
+    ...extra.blocks.map((block, n) => ({ html: story(info, block, n, extra.blocks.length), core: (p.id === "casa-imbaya" && n === 2) || (p.id === "prizma-tower" && n === 0) })),
+    ...sheets.map((x, n) => ({ html: sheet(p)(x, n), core: plan(x) })),
+    /* Dossier de la tesis: texto y gráficos. */
+    ...(p.info || []).map((n, i) => ({ core: false, html: heading(esc(p.title), n.t) +
+      `<div class="abs info fit" style="left:5%;top:23%;width:90%;height:12%"><p>${n.intro}</p></div>` +
+      n.pics.map((v, k) => slot(`${p.id}-t${i}-${k}`, 5 + k * 90 / n.pics.length, 37, 90 / n.pics.length - 1, n.items.length ? 30 : 58, { src: `media/img/tesis-${v}.jpg`, contain: true })).join("") +
+      (n.items.length ? `<div class="abs info fit" style="left:5%;top:${n.pics.length ? 69 : 40}%;width:90%;height:${n.pics.length ? 29 : 54}%"><div class="info-grid" style="grid-template-columns:repeat(${n.pics.length ? n.items.length : 2},1fr)">` +
+        n.items.map(([h, x]) => `<div><h3>${h}</h3><p>${x}</p></div>`).join("") + `</div></div>` : "") })),
+    /* Proceso: bocetos y diagramas, enteros y sin recortes. */
+    ...(p.boards || []).map(b => {
+      const src = `media/img/terminal-boceto-${b.n}.jpg`;
+      const eyebrow = `${esc(p.title)} · ${L("Process", "Proceso")}`;
+      return { core: false, html: b.wide ? heading(eyebrow, b.t) + slot(`${p.id}-b${b.n}`, 0, 24, 100, 76, { src, contain: true })
+        : slot(`${p.id}-b${b.n}`, 0, 0, b.w || 68, 100, { src, contain: true }) +
+          `<div class="abs sheet-side fit" style="left:${b.w || 68}%;top:0;width:${100 - (b.w || 68)}%;height:100%"><div class="eyebrow">${eyebrow}</div><h2 class="sheet-title">${b.t}</h2><p class="sheet-text">${b.x}</p></div>` };
+    }),
+    /* Planos del anteproyecto, enteros, con su descripción al lado. */
+    ...(p.drawings || []).map(d => ({ core: false, html:
+      slot(`${p.id}-d-${d.name}`, 0, 0, 72, 100, { src: `media/img/terminal-${d.name}.jpg`, contain: true }) +
+      `<div class="abs sheet-side fit" style="left:72%;top:0;width:28%;height:100%"><div class="eyebrow">${esc(p.title)} · ${L("Drawings", "Planos")}</div><h2 class="sheet-title">${d.t}</h2><p class="sheet-text">${d.x}</p></div>` })),
+    /* Imagen muy apaisada: una hoja que la muestra entera, sin recortes. */
+    ...(p.panorama ? [{ html: heading(esc(p.title), L("Street elevation", "Vista frontal")) + `<div class="abs info fit" style="left:52%;top:6%;width:43%;height:16%"><p>${L("The long front seen from the street: a glazed central entrance framed by two raised volumes.", "El frente largo desde la calle: un ingreso central vidriado entre dos volúmenes elevados.")}</p></div>` + slot(`${p.id}-pan`, 0, 24, 100, 75.6, { src: p.panorama }), core: false }] : []),
+    ...(p.gallery || []).map(g => ({ core: false, html: g.wide
+      ? heading(esc(p.title), g.t) + `<div class="abs info fit" style="left:52%;top:6%;width:43%;height:16%"><p>${g.x}</p></div>` +
+        slot(`${p.id}-g-${g.name}`, 0, 24, 100, 76, { src: `media/img/terminal-${g.name}.jpg` })
+      : slot(`${p.id}-g-${g.name}`, 0, 0, 100, 100, { src: `media/img/terminal-${g.name}.jpg` }) +
+        `<div class="abs render-cap"><h3>${g.t}</h3><p>${g.x}</p></div>` })),
+    ...(p.tall ? [{ core: false, html: heading(esc(p.title), L("Life inside and at the platforms", "La vida dentro y en los andenes")) +
+      `<div class="abs info fit" style="left:62%;top:5%;width:34%;height:18%"><p>${L("Entrance ramps and stairs, the covered platform walk, the stair to the upper floor and craft stalls inside the concourse.", "Rampas y gradas de ingreso, el paso cubierto de andenes, la escalera a la planta alta y la venta de artesanías en el vestíbulo.")}</p></div>` +
+      p.tall.map((v, k) => slot(`${p.id}-${v}`, k * 25.15, 24, 24.55, 76, { src: `media/img/terminal-${v}.jpg` })).join("") }] : []),
   ];
 };
 
 /* La prueba más fuerte: lo dibujado, lo visualizado y lo construido, lado a lado. */
 const compare = p => heading(`${esc(p.title)} · ${L("Design to construction", "Del diseño a la obra")}`, L("Drawn, visualized, built", "Dibujado, visualizado, construido")) +
   `<div class="abs compare">${[
-    ["media/img/imbaya/fachada-frontal.jpg", L("1 · Front elevation", "1 · Elevación frontal"), L("Proportions, levels and openings", "Proporciones, niveles y vanos"), "contain"],
-    ["media/img/casa-imbaya-hero.jpg", L("2 · Design visualization", "2 · Visualización del diseño"), L("Materials and light before construction", "Materiales y luz antes de la obra"), ""],
-    ["media/img/imbaya/obra-10-balcon-social.jpg", L("3 · Built work", "3 · Obra construida"), L("Site photograph of the completed house", "Fotografía de la casa terminada"), ""],
+    ["media/img/imbaya/fachada-frontal.jpg", L("1 · Elevation drawing", "1 · Dibujo de fachada"), L("Presentation elevation: levels and openings", "Fachada de presentación: niveles y vanos"), "contain"],
+    ["media/img/casa-imbaya-hero.jpg", L("2 · Design visualization", "2 · Visualización del diseño"), L("Design-stage image; built finishes differ", "Imagen de diseño; los acabados construidos difieren"), ""],
+    ["media/img/imbaya/obra-10-balcon-social.jpg", L("3 · Built work", "3 · Obra construida"), L("Site photograph", "Fotografía de obra"), ""],
   ].map(([src, t, note, fit]) => `<figure><img src="${src}" alt="${t}" class="${fit}"><figcaption><b>${t}</b><span>${note}</span></figcaption></figure>`).join("")}</div>`;
 
 const process_ = () =>
@@ -249,10 +313,10 @@ const closing = () => {
   const facts = [
     [L("Name", "Nombre"), "José Miguel Reina Delgado"],
     [L("Profile", "Perfil"), L("Architectural Visualization Specialist · 3D Artist · Architectural Designer", "Especialista en visualización arquitectónica · Artista 3D · Diseñador arquitectónico")],
-    [L("Education", "Título"), L("Architecture, Universidad Central del Ecuador, 2021", "Arquitectura, Universidad Central del Ecuador, 2021")],
-    [L("Experience", "Trayectoria"), L("40+ projects · 15 built", "40+ proyectos · 15 ejecutados")],
+    [L("Education", "Título"), L("Architecture, Universidad Central del Ecuador, 2018–2022 · degree awarded 2024", "Arquitectura, Universidad Central del Ecuador, 2018–2022 · título 2024")],
+    [L("Experience", "Trayectoria"), L("Construction supervision · architectural visualization", "Supervisión de obra · visualización arquitectónica")],
     [L("Software", "Software"), "SketchUp · AutoCAD · Lumion · Enscape · V-Ray · Photoshop"],
-    [L("Languages", "Idiomas"), L("Spanish (native) · English (upper intermediate)", "Español (nativo) · Inglés (intermedio-alto)")],
+    [L("Languages", "Idiomas"), L("Spanish (native) · English (conversational)", "Español (nativo) · Inglés (conversacional)")],
   ];
   const links = [
     [L("Email", "Correo"), EMAIL, `mailto:${EMAIL}`],
@@ -272,7 +336,7 @@ const closing = () => {
 };
 
 const PAGES = [
-  { html: cover(), core: true }, { html: glance(), core: true }, { html: about() }, { html: "", core: true }, { html: experience(), core: true },
+  { html: cover(), core: true }, { html: glance(), core: true }, { html: about() }, { html: "" }, { html: experience(), core: true },
   ...DATA.projects.flatMap(project),
   { html: process_(), tail: true }, ...(PUBLIC ? [] : [{ html: blank(), cls: "blank" }]), { html: closing(), core: true },
 ];
@@ -345,6 +409,14 @@ function show(el, record) {
   el.querySelectorAll("video").forEach(v => videos.unobserve(v));
   el.replaceChildren();
   el.classList.toggle("full", full);
+  const src = def?.src || "";
+  el.dataset.kind = !full || own || /profile|process|\.mp4/.test(src) ? ""
+    : /\/obra-/.test(src) ? L("Site photograph", "Fotografía de obra")
+    : /tesis-/.test(src) ? L("Thesis material", "Material de tesis")
+    : /terminal-|new-bus/.test(src) && !/boceto|planta|fachada|lamina/.test(src) ? L("Concept visualization", "Visualización conceptual")
+    : /boceto/.test(src) ? L("Process sketch", "Boceto de proceso")
+    : /planta|fachada|lamina|esquema/.test(src) ? L("Presentation drawing", "Dibujo de presentación")
+    : L("3D visualization", "Visualización 3D");
   el.classList.toggle("contain", full && contain);
   const url = !full ? "" : own ? URL.createObjectURL(own) : def.src;
   book.querySelectorAll(`[data-thumb="${el.dataset.id}"]`).forEach(t => { t.style.backgroundImage = url ? `url("${url}")` : ""; });

@@ -484,7 +484,7 @@ window.NOVA = {
      ],
      [
       "Year",
-      "2021"
+      "2025"
      ],
      [
       "Area",
@@ -550,7 +550,7 @@ window.NOVA = {
     ],
     "works": [],
     "kind": "Residential",
-    "year": "2021"
+    "year": "2025"
    },
    {
     "id": "prizma-tower",
@@ -575,7 +575,7 @@ window.NOVA = {
      ],
      [
       "Year",
-      "2022"
+      "2025"
      ],
      [
       "Area",
@@ -662,7 +662,7 @@ window.NOVA = {
     ],
     "works": [],
     "kind": "Residential",
-    "year": "2022"
+    "year": "2025"
    },
    {
     "id": "bamboo-paradise",
@@ -1266,7 +1266,7 @@ window.NOVA = {
      ],
      [
       "Año",
-      "2021"
+      "2025"
      ],
      [
       "Área",
@@ -1332,7 +1332,7 @@ window.NOVA = {
     ],
     "works": [],
     "kind": "Residencial",
-    "year": "2021"
+    "year": "2025"
    },
    {
     "id": "prizma-tower",
@@ -1357,7 +1357,7 @@ window.NOVA = {
      ],
      [
       "Año",
-      "2022"
+      "2025"
      ],
      [
       "Área",
@@ -1444,7 +1444,7 @@ window.NOVA = {
     ],
     "works": [],
     "kind": "Residencial",
-    "year": "2022"
+    "year": "2025"
    },
    {
     "id": "bamboo-paradise",

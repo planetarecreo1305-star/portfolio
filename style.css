@@ -468,3 +468,35 @@ html.phone .brand i { display: none; }
 .menu [aria-current] { background: #fff; color: var(--navy); border-radius: 10px; }
 .menu .chip[aria-current] { border-radius: 999px; }
 html.phone .page { scroll-margin-top: 62px; }
+
+/* Etiqueta: fotografía real, visualización o dibujo */
+.slot[data-kind]:not([data-kind=""])::before { content: attr(data-kind); position: absolute; top: .8cqw; right: .8cqw; z-index: 2; padding: .25cqw .8cqw; border-radius: 99px; background: rgba(16,31,48,.72); color: #fff; font: 600 .95cqw/1.5 var(--head); letter-spacing: .04em; pointer-events: none; }
+html.phone .slot[data-kind]::before { top: 6px; right: 6px; font-size: 10px; padding: 2px 8px; }
+.sheet .hero .hero-title { font-size: 6.4cqw; }
+.casefile .card-facts div { padding: .5cqw 0; grid-template-columns: 24% 1fr; }
+.casefile .card-facts dd { font-size: 1.25cqw; }
+
+/* Trayectoria con ocho cargos: dos columnas de cuatro */
+html:not(.phone) .sheet .jobs, html.desk .sheet .jobs { display: grid !important; grid-template-columns: 1fr 1fr !important; grid-template-rows: repeat(4, auto); grid-auto-flow: column; column-gap: 4cqw !important; row-gap: 0 !important; align-content: start; }
+html:not(.phone) .sheet .jobs li { display: block !important; padding: .9cqw 0 !important; }
+html:not(.phone) .sheet .jobs span { display: block; font-size: 1cqw !important; }
+html:not(.phone) .sheet .jobs h3 { font-size: 1.3cqw !important; line-height: 1.2; margin: .2cqw 0; }
+html:not(.phone) .sheet .jobs b { font-size: 1.1cqw !important; }
+html:not(.phone) .sheet .jobs p { font-size: 1.1cqw !important; line-height: 1.35; margin: .2cqw 0 0; }
+.glass.counts:empty { display: none; }
+.slot.contain[data-kind]:not([data-kind=""])::before { top: auto; bottom: .8cqw; }
+
+.info p { font-size: 1.7cqw; line-height: 1.5; margin: 0; }
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2cqw 4cqw; margin-top: 3cqw; }
+.info-grid > div { border-top: 1px solid currentColor; padding-top: 1cqw; }
+.info-grid h3 { font-size: 1.9cqw; margin: 0 0 .5cqw; }
+html.phone .info { font-size: 4vw; }
+html.phone .info p, html.phone .info-grid h3 { font-size: 4vw !important; }
+html.phone .info-grid { grid-template-columns: 1fr; }
+
+.render-cap { left: 2%; bottom: 4%; max-width: 44%; background: rgba(20,32,50,.82); color: #fff; padding: 1.2cqw 1.6cqw; border-radius: .8cqw; z-index: 3; }
+.render-cap h3 { margin: 0 0 .4cqw; font-size: 1.8cqw; }
+.render-cap p { margin: 0; font-size: 1.35cqw; line-height: 1.4; }
+html.phone .render-cap { position: static; max-width: none; }
+html.phone .render-cap h3, html.phone .render-cap p { font-size: 4vw; }
+.render-cap h3, .render-cap p { color: #fff !important; }

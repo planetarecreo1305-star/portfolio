@@ -500,3 +500,17 @@ html.phone .info-grid { grid-template-columns: 1fr; }
 html.phone .render-cap { position: static; max-width: none; }
 html.phone .render-cap h3, html.phone .render-cap p { font-size: 4vw; }
 .render-cap h3, .render-cap p { color: #fff !important; }
+
+.digest { font-size: 1.4cqw; line-height: 1.45; }
+.digest .eyebrow { font-size: .78em; }
+.digest h3 { font-size: 1.55em; line-height: 1.12; margin: .25em 0 .4em; }
+.digest h4 { font-size: 1.05em; margin: 0 0 .15em; }
+.digest p { margin: 0 0 .4em; font-size: inherit; line-height: inherit; }
+.digest .info-grid { margin: 0; gap: .9em 2cqw; }
+.digest .info-grid p { font-size: inherit; }
+.digest .list { opacity: .7; margin-bottom: 0; }
+.render-cap.mini { max-width: 40%; padding: .5cqw .8cqw; }
+.render-cap.mini h3 { font-size: 1.15cqw; margin: 0; }
+.render-cap.mini p { font-size: .95cqw; }
+html.phone .digest, html.phone .digest p { font-size: 16px !important; }
+html.phone .render-cap.mini { max-width: none; }

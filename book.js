@@ -31,8 +31,7 @@
     [3, L("Contents", "Contenido")],
     [4, L("Experience", "Experiencia")],
     ...DATA.projects.map((p, i) => [pages.findIndex(el => el.id === p.id), `${i + 1}. ${p.title}`]),
-    [pages.length - (PUBLIC ? 2 : 3), L("How I work", "Cómo trabajo")],
-    ...(PUBLIC ? [] : [[pages.length - 2, L("New project", "Nuevo proyecto")]]),
+    [pages.length - 2, L("How I work", "Cómo trabajo")],
     [pages.length - 1, L("Contact", "Contacto")],
   ];
   sections.forEach(([at, label]) => select.add(new Option(label, at)));

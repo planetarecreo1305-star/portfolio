@@ -14,7 +14,7 @@ const PHONE_VIEW = !document.documentElement.classList.contains("desk") && match
 const IS_PHONE = navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) <= 700;
 const PARAMS = new URLSearchParams(location.search);
 const PUBLIC = PARAMS.has("public") || !["localhost", "127.0.0.1", ""].includes(location.hostname);
-const ORDER = ["casa-imbaya", "prizma-tower", "residencia-zamdel", "marea-verde"];
+const ORDER = ["casa-imbaya", "marea-verde", "prizma-tower", "residencia-zamdel"];
 const rank = p => (ORDER.indexOf(p.id) + 1) || ORDER.length + 1;
 DATA.projects = [...DATA.projects].sort((x, y) => rank(x) - rank(y));
 const EMAIL = "icebergtech130@gmail.com", PHONE = "+593 96 789 0911";
@@ -240,6 +240,148 @@ const casefile = (p, info) => {
     `<dl class="card-facts">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></div>`;
 };
 
+/* Versión compacta: varias fotos y textos por hoja, sin quitar nada.
+   El PDF corto (?short) conserva las hojas originales. */
+const SHORT_MODE = new URLSearchParams(location.search).has("short");
+const chunk = (list, size) => list.length ? [list.slice(0, size), ...chunk(list.slice(size), size)] : [];
+const box4 = (l, t, w, h) => `left:${l}%;top:${t}%;width:${w}%;height:${h}%`;
+
+/* Columnas que se llenan solas: el texto toma lo que necesita (arriba y/o abajo)
+   y las imágenes ocupan todo lo demás. fillColumns() las acomoda al medir. */
+const words = (col, role, left, width, size, inner) =>
+  `<div class="abs digest" data-col="${col}" data-role="${role}" data-size="${size}" style="left:${left}%;width:${width}%;top:${role === "head" ? 2.5 : 70}%">${inner}</div>`;
+const media = (col, id, l, w, y, h, def) =>
+  slot(id, l, y * 60 + 35, w, h * 60, def).replace("<figure ", `<figure data-of="${col}" data-y="${y}" data-h="${h}" `);
+
+/* Las hojas se turnan: una con el texto arriba, la siguiente con las imágenes arriba. */
+let turn = 0;
+const digest = (p, blocks, first) => {
+  const page = turn++;
+  const w = 100 / blocks.length;
+  const size = blocks.length === 3 ? 1.6 : 1.9;
+  return blocks.map((block, c) => {
+    const n = first + c, x = c * w, col = `${p.id}-st${n}`;
+    const imgs = block.imgs.slice(0, 2).map(key => key === "end"
+      ? { key, def: p.closing, r: 1.78, cap: "" }
+      : (photo => ({ key, def: { src: photo.src }, r: photo.r, cap: photo.cap }))((key[0] === "w" ? p.works : p.photos)[Number(key.slice(1))]));
+    /* Una grande y una pequeña: lado a lado si la columna es ancha o las fotos verticales; si no, una bajo otra. */
+    const beside = blocks.length < 3 || imgs.every(i => i.r < 1.15);
+    const boxes = imgs.length === 1 ? [[x, w, 0, 1]]
+      : beside ? [[x, w * .64, 0, 1], [x + w * .64, w * .36, 0, 1]]
+      : [[x, w, 0, .66], [x, w, .66, .34]];
+    return words(col, (page + c) % 2 ? "foot" : "head", x + 1.6, w - 3.2, size,
+        `<div class="eyebrow">${esc(p.title)} · ${String(n + 1).padStart(2, "0")}</div>` +
+        text(`${col}h`, pick(block.h), "h3") +
+        block.p.map((par, i) => text(`${col}p${i}`, pick(par), "p")).join("")) +
+      imgs.map((img, i) => {
+        const [l, bw, y, h] = boxes[i];
+        return media(col, `${p.id}-${img.key}`, l + .5, bw - 1, y, h, img.def) +
+          (img.cap && !i ? `<button type="button" class="pin" data-pin="${col}" data-y="${y}" data-h="${h}" style="left:${l + 1.2}%;bottom:5%;max-width:${bw - 2.4}%;--n:${i}"><i></i><span>${esc(img.cap)}</span></button>` : "");
+      }).join("");
+  }).join("");
+};
+
+/* Cuatro visualizaciones por hoja, cada una con su pie. */
+const quad = (p, list) => list.map((g, n) => {
+  const x = (n % 2) * 50, y = Math.floor(n / 2) * 50;
+  return slot(`${p.id}-g-${g.name}`, x + .15, y + .15, 49.7, 49.7, { src: `media/img/terminal-${g.name}.jpg` }) +
+    `<div class="abs render-cap mini" style="left:${x + 1}%;bottom:${100 - y - 50 + 1.5}%"><h3>${g.t}</h3><p>${g.x}</p></div>`;
+}).join("");
+
+const infoPair = (p, pair, first) => pair.map((n, c) => {
+  const i = first + c, x = c * 50, col = `${p.id}-t${i}`;
+  const pics = n.pics.length;
+  const size = pics ? 1.55 : 2.1;
+  return words(col, "head", x + 3, 44, size, `<div class="eyebrow">${esc(p.title)}</div><h3>${n.t}</h3><p>${n.intro}</p>`) +
+    n.pics.map((v, k) => media(col, `${col}-${k}`, x + 3 + k * 44 / pics, 44 / pics - .6, 0, 1, { src: `media/img/tesis-${v}.jpg`, contain: true })).join("") +
+    (n.items.length ? words(col, "foot", x + 3, 44, size, `<div class="info-grid" style="grid-template-columns:1fr 1fr">` +
+      n.items.map(([h, t]) => `<div><h4>${h}</h4><p>${t}</p></div>`).join("") + `</div>`) : "");
+}).join("");
+
+/* El texto del dossier va dentro de las hojas de bocetos y planos. */
+/* Plantas grandes: sólo un análisis corto debajo. */
+const BRIEF = {
+  "fachada-este": ["On the platform side, buses dock along a light canopy, with waiting areas behind and shops above.", "Del lado de los andenes, los buses se acoplan bajo una cubierta ligera, con salas de espera detrás y locales arriba."],
+  "lamina-cortes": ["Two levels on a mostly 8 m grid: ticket offices and shops below, food court and retail above.", "Dos niveles sobre una retícula de 8 m: boleterías y locales abajo, patio de comidas y comercio arriba."],
+  "planta-alta": ["The upper level holds shops, a food court and offices around the courtyard void.", "La planta alta reúne locales, patio de comidas y oficinas alrededor del vacío del patio."],
+  "fachada-norte": ["White frames, vertical louvres and brick-toned panels break the long front into smaller volumes.", "Marcos blancos, quiebrasoles verticales y paneles color ladrillo dividen el frente largo en volúmenes pequeños."],
+  "planta-implantacion": ["Chosen site: 50,000 m² with gentle slopes and road access. Buses loop one way behind; people arrive from the front through gardens.", "Terreno elegido: 50.000 m², con pendientes suaves y acceso vial. Los buses giran en un solo sentido atrás; las personas llegan por el frente entre jardines."],
+  "planta-baja": ["A central courtyard organises the plan: entrance, ticket offices, waiting halls and platforms around it, with passengers and buses kept apart.", "Un patio central ordena la planta: ingreso, boleterías, salas de espera y andenes alrededor, con pasajeros y buses separados."],
+};
+const DOSSIER = { "planta-alta": [4], "fachada-norte": [1], "fachada-este": [2], "lamina-cortes": [8], "lamina-estructura": [0, 9] };
+const more = n => `<h4>${n.t}</h4><p>${n.intro} ${n.items.map(([h, t]) => `<b>${h}:</b> ${t}`).join(" ")}</p>`;
+
+const processPage = (p, col, title, caption, shots, info) =>
+  words(col, "head", 3, 94, 2, `<div class="eyebrow">${esc(p.title)} · ${L("Process", "Proceso")}</div><h3>${title}</h3><p>${caption}</p>`) +
+  shots.map(([n, l, w]) => media(col, `${p.id}-b${n}`, l, w, 0, 1, { src: `media/img/terminal-boceto-${n}.jpg`, contain: true })).join("") +
+  words(col, "foot", 3, 94, 1.6, more(info));
+
+const drawingPair = (p, pair) => pair.map((d, c) => {
+  const x = pair.length === 1 ? 14 : c * 50 + .5, w = pair.length === 1 ? 72 : 49, col = `${p.id}-d-${d.name}`;
+  return media(col, col, x, w, 0, 1, { src: `media/img/terminal-${d.name}.jpg`, contain: true }) +
+    words(col, "foot", x + 2, w - 4, 1.5, `<div class="eyebrow">${esc(p.title)} · ${L("Drawings", "Planos")}</div><h3>${d.t}</h3><p>${BRIEF[d.name] ? pick(BRIEF[d.name]) : d.x}</p>` + (BRIEF[d.name] ? [] : DOSSIER[d.name] || []).map(i => more(p.info[i])).join(""));
+}).join("");
+
+function fillColumns() {
+  book.querySelectorAll(".digest[data-col]").forEach(first => {
+    const sheet = first.parentElement, col = first.dataset.col, H = sheet.clientHeight;
+    if (!H || first !== sheet.querySelector(`.digest[data-col="${col}"]`)) return;
+    const head = sheet.querySelector(`.digest[data-col="${col}"][data-role="head"]`);
+    const foot = sheet.querySelector(`.digest[data-col="${col}"][data-role="foot"]`);
+    const shots = sheet.querySelectorAll(`[data-of="${col}"]`);
+    const boxes = [head, foot].filter(Boolean);
+    const tall = el => el ? el.offsetHeight / H * 100 : 0;
+    let size = +first.dataset.size;
+    boxes.forEach(el => el.style.fontSize = `${size}cqw`);
+    /* La letra baja sólo si el texto no dejaría sitio a las imágenes. */
+    while (size > .9 && tall(head) + tall(foot) > (shots.length ? 48 : 90)) {
+      size -= .05;
+      boxes.forEach(el => el.style.fontSize = `${size}cqw`);
+    }
+    const top = head ? 2.5 + tall(head) + 2.5 : 0;
+    const bottom = foot ? 97.5 - tall(foot) - 2 : 100;
+    if (foot) foot.style.top = `${shots.length ? 97.5 - tall(foot) : top + 2}%`;
+    shots.forEach(el => {
+      el.style.top = `${top + el.dataset.y * (bottom - top) + .4}%`;
+      el.style.height = `${el.dataset.h * (bottom - top) - .8}%`;
+    });
+    sheet.querySelectorAll(`[data-pin="${col}"]`).forEach(el => {
+      el.style.bottom = `${100 - top - (+el.dataset.y + +el.dataset.h) * (bottom - top) + 1.6}%`;
+    });
+  });
+}
+
+const compactPages = (p, pages, extra, sheets) => {
+  const page = html => ({ html, core: false });
+  if (p.boards) {
+    const at = k => pages.find(x => x.k === k);
+    const g = names => page(quad(p, names.map(n => p.gallery.find(x => x.name === n))));
+    const d = names => page(drawingPair(p, names.map(n => p.drawings.find(x => x.name === n))));
+    /* La chakana: concepto y diagrama grandes, la descripción a un lado. */
+    const chakana = page(
+      slot(`${p.id}-b1`, .5, 2, 29, 96, { src: "media/img/terminal-boceto-1.jpg", contain: true }) +
+      slot(`${p.id}-b2`, 30, 2, 45.5, 96, { src: "media/img/terminal-boceto-2.jpg", contain: true }) +
+      `<div class="abs sheet-side fit" style="left:76%;top:0;width:24%;height:100%">` +
+      `<div class="eyebrow">${esc(p.title)} · ${L("Process", "Proceso")}</div>` +
+      `<h2 class="sheet-title">${L("Starting from the chakana", "La chakana como origen")}</h2>` +
+      `<p class="sheet-text">${L("The Andean cross is split into planes and reconnected around an open centre, which becomes the courtyard that organises the spaces.", "La cruz andina se divide en planos y se reconecta en torno a un centro libre, que se vuelve el patio que organiza los espacios.")}</p>` +
+      `<p class="sheet-text">${p.info[5].intro.replace(/\s*(Artwork|Obra|Pintura|Imagen)\b[^.]*\.$/, "")}</p></div>`);
+    const volume = page(processPage(p, `${p.id}-pr2`, L("From grid to volume", "De la trama al volumen"),
+      L("The cross sets the plan: main entrance, courtyard, circulation axes and platforms. Extrusion gives the volume.", "La cruz define la planta: ingreso, patio, ejes de circulación y andenes. La extrusión da el volumen."),
+      [[3, 3, 47], [4, 51, 46]], p.info[6]));
+    return [at("pan"), at("open"), volume, chakana, g(["bays", "street", "hall", "platforms"]),
+      at("tall"), g(["mezzanine", "dusk", "estudio-1", "estudio-2"]),
+      d(["planta-alta", "fachada-norte"]), d(["planta-implantacion", "planta-baja"]), d(["fachada-este", "lamina-cortes"]), at("lamina-estructura")];
+  }
+  const size = extra.blocks.length === 4 ? 2 : 3;
+  const stories = chunk(extra.blocks, size).map((blocks, k) => page(digest(p, blocks, k * size)));
+  /* Cada plano o lámina en su propia hoja, grande y con la descripción al lado. */
+  const plates = sheets.map((s, i) => page(sheet(p)(s, i)));
+  const front = pages.filter(x => !/^(story|sheet)/.test(x.k || ""));
+  /* En Bamboo Paradise y Prizma Tower las láminas van antes que los capítulos. */
+  return ["bamboo-paradise", "prizma-tower"].includes(p.id) ? [...front, ...plates, ...stories] : [...front, ...stories, ...plates];
+};
+
 /* "core" marca las páginas del PDF corto para reclutadores. */
 const project = (p, i) => {
   const core = SHORT.includes(p.id);
@@ -254,41 +396,46 @@ const project = (p, i) => {
   if (!p.hero.video && p.closing?.video) info.hero = p.closing;
   const sheets = p.sheets.filter(s => !/esquema-volumetrico|planta-baja/.test(s.src));
   const plan = s => /zamdel-(planta|fachadas)/.test(s.src);
-  return [
-    { id: p.id, html: opening(info, i), core: false },
-    ...(core ? [{ html: casefile(p, info), core }] : []),
-    ...(p.id === "casa-imbaya" ? [{ html: compare(info), core }] : []),
-    ...extra.blocks.map((block, n) => ({ html: story(info, block, n, extra.blocks.length), core: (p.id === "casa-imbaya" && n === 2) || (p.id === "prizma-tower" && n === 0) })),
-    ...sheets.map((x, n) => ({ html: sheet(p)(x, n), core: plan(x) })),
-    /* Dossier de la tesis: texto y gráficos. */
-    ...(p.info || []).map((n, i) => ({ core: false, html: heading(esc(p.title), n.t) +
-      `<div class="abs info fit" style="left:5%;top:23%;width:90%;height:12%"><p>${n.intro}</p></div>` +
-      n.pics.map((v, k) => slot(`${p.id}-t${i}-${k}`, 5 + k * 90 / n.pics.length, 37, 90 / n.pics.length - 1, n.items.length ? 30 : 58, { src: `media/img/tesis-${v}.jpg`, contain: true })).join("") +
-      (n.items.length ? `<div class="abs info fit" style="left:5%;top:${n.pics.length ? 69 : 40}%;width:90%;height:${n.pics.length ? 29 : 54}%"><div class="info-grid" style="grid-template-columns:repeat(${n.pics.length ? n.items.length : 2},1fr)">` +
-        n.items.map(([h, x]) => `<div><h3>${h}</h3><p>${x}</p></div>`).join("") + `</div></div>` : "") })),
-    /* Proceso: bocetos y diagramas, enteros y sin recortes. */
-    ...(p.boards || []).map(b => {
-      const src = `media/img/terminal-boceto-${b.n}.jpg`;
-      const eyebrow = `${esc(p.title)} · ${L("Process", "Proceso")}`;
-      return { core: false, html: b.wide ? heading(eyebrow, b.t) + slot(`${p.id}-b${b.n}`, 0, 24, 100, 76, { src, contain: true })
-        : slot(`${p.id}-b${b.n}`, 0, 0, b.w || 68, 100, { src, contain: true }) +
-          `<div class="abs sheet-side fit" style="left:${b.w || 68}%;top:0;width:${100 - (b.w || 68)}%;height:100%"><div class="eyebrow">${eyebrow}</div><h2 class="sheet-title">${b.t}</h2><p class="sheet-text">${b.x}</p></div>` };
-    }),
-    /* Planos del anteproyecto, enteros, con su descripción al lado. */
-    ...(p.drawings || []).map(d => ({ core: false, html:
-      slot(`${p.id}-d-${d.name}`, 0, 0, 72, 100, { src: `media/img/terminal-${d.name}.jpg`, contain: true }) +
-      `<div class="abs sheet-side fit" style="left:72%;top:0;width:28%;height:100%"><div class="eyebrow">${esc(p.title)} · ${L("Drawings", "Planos")}</div><h2 class="sheet-title">${d.t}</h2><p class="sheet-text">${d.x}</p></div>` })),
-    /* Imagen muy apaisada: una hoja que la muestra entera, sin recortes. */
-    ...(p.panorama ? [{ html: heading(esc(p.title), L("Street elevation", "Vista frontal")) + `<div class="abs info fit" style="left:52%;top:6%;width:43%;height:16%"><p>${L("The long front seen from the street: a glazed central entrance framed by two raised volumes.", "El frente largo desde la calle: un ingreso central vidriado entre dos volúmenes elevados.")}</p></div>` + slot(`${p.id}-pan`, 0, 24, 100, 75.6, { src: p.panorama }), core: false }] : []),
-    ...(p.gallery || []).map(g => ({ core: false, html: g.wide
+  const pages = [
+    /* Si hay vista frontal, ella abre el proyecto y los renders van enseguida. */
+    ...(p.panorama ? [{ k: "pan", id: p.id, html: heading(esc(p.title), L("Street elevation", "Vista frontal")) + `<div class="abs info fit" style="left:52%;top:6%;width:43%;height:16%"><p>${L("The long front seen from the street: a glazed central entrance framed by two raised volumes.", "El frente largo desde la calle: un ingreso central vidriado entre dos volúmenes elevados.")}</p></div>` + slot(`${p.id}-pan`, 0, 24, 100, 75.6, { src: p.panorama }), core: false }] : []),
+    { k: "open", id: p.panorama ? undefined : p.id, html: opening(info, i), core: false },
+    ...(p.gallery || []).map(g => ({ k: g.name, core: false, html: g.wide
       ? heading(esc(p.title), g.t) + `<div class="abs info fit" style="left:52%;top:6%;width:43%;height:16%"><p>${g.x}</p></div>` +
         slot(`${p.id}-g-${g.name}`, 0, 24, 100, 76, { src: `media/img/terminal-${g.name}.jpg` })
       : slot(`${p.id}-g-${g.name}`, 0, 0, 100, 100, { src: `media/img/terminal-${g.name}.jpg` }) +
         `<div class="abs render-cap"><h3>${g.t}</h3><p>${g.x}</p></div>` })),
-    ...(p.tall ? [{ core: false, html: heading(esc(p.title), L("Life inside and at the platforms", "La vida dentro y en los andenes")) +
+    ...(p.tall ? [{ k: "tall", core: false, html: heading(esc(p.title), L("Life inside and at the platforms", "La vida dentro y en los andenes")) +
       `<div class="abs info fit" style="left:62%;top:5%;width:34%;height:18%"><p>${L("Entrance ramps and stairs, the covered platform walk, the stair to the upper floor and craft stalls inside the concourse.", "Rampas y gradas de ingreso, el paso cubierto de andenes, la escalera a la planta alta y la venta de artesanías en el vestíbulo.")}</p></div>` +
       p.tall.map((v, k) => slot(`${p.id}-${v}`, k * 25.15, 24, 24.55, 76, { src: `media/img/terminal-${v}.jpg` })).join("") }] : []),
+    ...(core ? [{ html: casefile(p, info), core }] : []),
+    ...(p.id === "casa-imbaya" ? [{ html: compare(info), core }] : []),
+    ...extra.blocks.map((block, n) => ({ k: `story${n}`, html: story(info, block, n, extra.blocks.length), core: (p.id === "casa-imbaya" && n === 2) || (p.id === "prizma-tower" && n === 0) })),
+    ...sheets.map((x, n) => ({ k: `sheet${n}`, html: sheet(p)(x, n), core: plan(x) })),
+    /* Dossier de la tesis: texto y gráficos. */
+    ...(p.info || []).map((n, i) => ({ k: `info${i}`, core: false, html: heading(esc(p.title), n.t) +
+      `<div class="abs info fit" style="left:5%;top:23%;width:90%;height:12%"><p>${n.intro}</p></div>` +
+      n.pics.map((v, k) => slot(`${p.id}-t${i}-${k}`, 5 + k * 90 / n.pics.length, 37, 90 / n.pics.length - 1, n.items.length ? 30 : 58, { src: `media/img/tesis-${v}.jpg`, contain: true })).join("") +
+      (n.items.length ? `<div class="abs info fit" style="left:5%;top:${n.pics.length ? 69 : 40}%;width:90%;height:${n.pics.length ? 29 : 54}%"><div class="info-grid" style="grid-template-columns:repeat(${n.pics.length ? n.items.length : 2},1fr)">` +
+        n.items.map(([h, x]) => `<div><h3>${h}</h3><p>${x}</p></div>`).join("") + `</div></div>` : "") })),
+    /* Proceso: dos páginas, dos bocetos en cada una. */
+    ...(p.boards ? [
+      { k: "chakana", title: L("Starting from the chakana", "La chakana como origen"), pics: [[1, 3, 24, 30, 72], [2, 35, 24, 62, 52]], at: "left:35%;top:79%;width:62%;height:17%",
+        x: L("The Andean cross is split into planes and reconnected around an open centre, which becomes the courtyard that organises the spaces.", "La cruz andina se divide en planos y se reconecta en torno a un centro libre, que se vuelve el patio que organiza los espacios.") },
+      { k: "volume", title: L("From grid to volume", "De la trama al volumen"), pics: [[3, 3, 24, 47, 56], [4, 51, 24, 46, 56]], at: "left:5%;top:83%;width:90%;height:13%",
+        x: L("The cross sets the plan: main entrance, courtyard, circulation axes and platforms. Extrusion gives the volume.", "La cruz define la planta: ingreso, patio, ejes de circulación y andenes. La extrusión da el volumen.") },
+    ].map(s => ({ k: s.k, core: false, html: heading(`${esc(p.title)} · ${L("Process", "Proceso")}`, s.title) +
+      s.pics.map(([n, x, y, w, h]) => slot(`${p.id}-b${n}`, x, y, w, h, { src: `media/img/terminal-boceto-${n}.jpg`, contain: true })).join("") +
+      `<div class="abs info fit" style="${s.at}"><p>${s.x}</p></div>` })) : []),
+    /* Planos del anteproyecto, enteros, con su descripción al lado. */
+    ...(p.drawings || []).map(d => ({ k: d.name, core: false, html:
+      slot(`${p.id}-d-${d.name}`, 0, 0, 72, 100, { src: `media/img/terminal-${d.name}.jpg`, contain: true }) +
+      `<div class="abs sheet-side fit" style="left:72%;top:0;width:28%;height:100%"><div class="eyebrow">${esc(p.title)} · ${L("Drawings", "Planos")}</div><h2 class="sheet-title">${d.t}</h2><p class="sheet-text">${d.x}</p></div>` })),
   ];
+  if (!SHORT_MODE) return compactPages(p, pages, extra, sheets);
+  if (!p.order) return pages;
+  const at = x => { const n = p.order.indexOf(x.k); return n < 0 ? p.order.length : n; };
+  return pages.sort((x, y) => at(x) - at(y));
 };
 
 /* La prueba más fuerte: lo dibujado, lo visualizado y lo construido, lado a lado. */
@@ -303,11 +450,6 @@ const process_ = () =>
   heading(L("My process", "Cómo trabajo"), L("From concept to completion", "De la idea a la obra")) +
   at(64, 9.5, 31, `<p class="process-lead">${L("From the first idea to the built space.", "De la primera idea a la materialización del espacio.")}</p>`, "rise") +
   `<ol class="steps process">${DATA.steps.map((s, i) => `<li><img src="media/img/process/${i + 1}.jpg" alt="" loading="lazy"><div><span>${esc(s.n)}</span><h3>${esc(s.title)}</h3><p class="small">${esc(s.text)}</p></div></li>`).join("")}</ol>`;
-
-/* Proyecto en blanco para fotos nuevas: no sale en el PDF si queda vacío. */
-const blank = () =>
-  at(5, 5, 70, text("v2-new", L("New project", "Nuevo proyecto"), "h2")) +
-  slot("new-a", 5, 17, 56, 74) + slot("new-b", 63, 17, 32, 35.5) + slot("new-c", 63, 55.5, 32, 35.5);
 
 const closing = () => {
   const facts = [
@@ -338,7 +480,7 @@ const closing = () => {
 const PAGES = [
   { html: cover(), core: true }, { html: glance(), core: true }, { html: about() }, { html: "" }, { html: experience(), core: true },
   ...DATA.projects.flatMap(project),
-  { html: process_(), tail: true }, ...(PUBLIC ? [] : [{ html: blank(), cls: "blank" }]), { html: closing(), core: true },
+  { html: process_(), tail: true }, { html: closing(), core: true },
 ];
 
 const starts = DATA.projects.map(p => PAGES.findIndex(page => page.id === p.id) + 1);
@@ -641,6 +783,7 @@ function fitText() {
     }
     box.style.setProperty("--k", low);
   });
+  fillColumns();
   document.body.classList.remove("measuring");
 }
 fitText();

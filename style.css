@@ -514,3 +514,21 @@ html.phone .render-cap h3, html.phone .render-cap p { font-size: 4vw; }
 .render-cap.mini p { font-size: .95cqw; }
 html.phone .digest, html.phone .digest p { font-size: 16px !important; }
 html.phone .render-cap.mini { max-width: none; }
+
+/* Versión para reclutador */
+.rc { padding: 2.4cqw 2.2cqw 0; font-size: 1.32cqw; line-height: 1.5; overflow: hidden; }
+.rc.side { background: #e4edfb; }
+.rc h2 { font-size: 2.3cqw; line-height: 1.1; margin: .5cqw 0 1cqw; text-transform: none; }
+.rc p { margin: 0 0 .9cqw; }
+.rc dl { margin: 1.4cqw 0 0; }
+.rc dl > div { border-top: 1px solid #aebfdc; padding: .6cqw 0; }
+.rc dt { font-size: .85em; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #3f5f96; }
+.rc dd { margin: 0; }
+html.phone .rc, html.phone .rc p { font-size: 16px !important; }
+html.phone .rc h2 { font-size: 25px !important; }
+.slot[data-id="rc-site"] img, .slot[data-id="rc-ground"] img, .slot[data-id="rc-upper"] img { filter: brightness(.82) contrast(1.7); }
+/* Resumen: que las siete filas quepan en la hoja */
+.facts { top: 39% !important; }
+.facts > div { padding-block: .45cqw !important; }
+.facts dd { font-size: 1.25cqw !important; }
+.pitch { font-size: 1.65cqw !important; }

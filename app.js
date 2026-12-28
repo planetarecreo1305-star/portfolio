@@ -8,15 +8,20 @@ document.documentElement.lang = LANG;
 /* ---------- Plantillas (el contenido viene de data.js) ---------- */
 const DATA = { ...window.NOVA, ...window.NOVA[LANG] };
 const DEFAULTS = {};
-const SHORT = ["casa-imbaya", "prizma-tower", "residencia-zamdel"]; // PDF para reclutador: 12 páginas
+/* PDF para reclutador (14 páginas): el terminal primero, después la obra construida y la visualización. */
+const SHORT = ["new-bus-terminal", "casa-imbaya", "residencia-zamdel"];
 /* En celular: fotos de 900 px y diseño en columna. */
 const PHONE_VIEW = !document.documentElement.classList.contains("desk") && matchMedia("screen and (max-width: 700px) and (orientation: portrait)").matches;
 const IS_PHONE = navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) <= 700;
 const PARAMS = new URLSearchParams(location.search);
 const PUBLIC = PARAMS.has("public") || !["localhost", "127.0.0.1", ""].includes(location.hostname);
-const ORDER = ["casa-imbaya", "marea-verde", "prizma-tower", "residencia-zamdel"];
+const ORDER = ["new-bus-terminal", "casa-imbaya", "marea-verde", "prizma-tower", "residencia-zamdel"];
 const rank = p => (ORDER.indexOf(p.id) + 1) || ORDER.length + 1;
 DATA.projects = [...DATA.projects].sort((x, y) => rank(x) - rank(y));
+if (PARAMS.has("short")) {
+  const first = id => (SHORT.indexOf(id) + 1) || SHORT.length + 1;
+  DATA.projects.sort((x, y) => first(x.id) - first(y.id));
+}
 const EMAIL = "icebergtech130@gmail.com", PHONE = "+593 96 789 0911";
 const esc = v => String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const box = (l, t, w, h) => `left:${l}%;top:${t}%;width:${w}%;height:${h}%`;
@@ -35,9 +40,9 @@ const heading = (small, big) => at(6, 7, 80, `<div class="eyebrow">${small}</div
 const cover = () =>
   `<div class="hero">` +
   text("v8-name", "José Miguel Reina", "h1", "hero-title") +
-  text("v8-spec", L("Architectural Visualization Specialist · 3D Artist · SketchUp & AutoCAD", "Especialista en visualización arquitectónica · Artista 3D · SketchUp y AutoCAD"), "div", "hero-sub hero-spec") +
+  text("v10-spec", L("Architectural Designer · Visualization Specialist · 3D Modeling & CAD Drafting", "Diseñador arquitectónico · Especialista en visualización · Modelado 3D y CAD"), "div", "hero-sub hero-spec") +
   text("v8-studio", L("NOVA STUDIO · Architecture", "NOVA STUDIO · Arquitectura"), "div", "hero-hand") +
-  text("v6-based", L("Based in Ecuador (UTC−5), available for remote contracts.", "Con base en Ecuador (UTC−5), disponible para contratos remotos."), "div", "hero-sub") +
+  text("v10-based", L("Chone, Ecuador (UTC−5) · Open to on-site positions and remote contracts.", "Chone, Ecuador (UTC−5) · Disponible para puestos presenciales y contratos remotos."), "div", "hero-sub") +
   `</div>` +
   slot("v2-cover", 0, 46, 100, 54, DATA.cover);
 
@@ -59,15 +64,16 @@ const about = () =>
 const glance = () =>
   at(38, 8, 58, `<div class="eyebrow">${L("For hiring teams", "Para reclutadores")}</div><h2>${L("At a glance", "Resumen en 30 segundos")}</h2>`) +
   slot("v2-profile", 0, 0, 34, 100, DATA.profile) +
-  at(38, 25, 58, text("v5-pitch", L("Visualization specialist and architectural designer, from concept to construction: drawings, SketchUp models, photorealistic renderings, walkthroughs, backed by on-site construction supervision.",
-    "Especialista en visualización y diseñador arquitectónico, del concepto a la obra: planos, modelos SketchUp, renders y recorridos, con experiencia en supervisión de obra."), "div", "pitch")) +
+  at(38, 23, 58, text("v11-pitch", L("Architectural designer and visualization specialist in Chone, Ecuador (UTC−5): design, technical drawings, 3D modeling, renderings and site supervision.",
+    "Diseñador arquitectónico y especialista en visualización en Chone, Ecuador (UTC−5): diseño, planos técnicos, modelado 3D, renders y supervisión de obra."), "div", "pitch")) +
   `<dl class="facts">${[
-    [L("Availability", "Disponibilidad"), L("Remote contracts · 30 h/week", "Contratos remotos · 30 h/semana")],
-    [L("Time zone", "Zona horaria"), L("UTC−5, aligned with U.S. Eastern Standard Time", "UTC−5, igual que el este de EE. UU. (horario estándar)")],
+    [L("Availability", "Disponibilidad"), L("On-site positions: available full-time | Remote contracts: 20–30 hours per week", "Puestos presenciales: tiempo completo | Contratos remotos: 20–30 horas por semana")],
+    [L("I designed", "Diseñé"), L("Otavalo Bus Terminal (thesis 2023, unbuilt) · Casa Imbaya (built 2024) · Residencia Zamdel", "Terminal de Otavalo (tesis 2023, no construida) · Casa Imbaya (construida 2024) · Residencia Zamdel")],
+    [L("I produce", "Entrego"), L("Floor plans, sections, elevations, permit drawing sets, 3D models and renderings", "Plantas, cortes, fachadas, planos para permisos, modelos 3D y renders")],
+    [L("Software", "Software"), L("SketchUp · Revit · AutoCAD · Lumion · Enscape · V-Ray · Photoshop · InDesign · AI-assisted visualization", "SketchUp · Revit · AutoCAD · Lumion · Enscape · V-Ray · Photoshop · InDesign · visualización asistida por IA")],
+    [L("Education", "Título"), L("Architecture degree, Universidad Central del Ecuador, awarded August 2024", "Título de Arquitectura, Universidad Central del Ecuador, agosto de 2024")],
     [L("Languages", "Idiomas"), L("Spanish (native) · English (conversational)", "Español (nativo) · Inglés (conversacional)")],
-    [L("Software", "Software"), "SketchUp · AutoCAD · Lumion · Enscape · V-Ray · Photoshop"],
-    [L("Education", "Título"), L("Architecture, Universidad Central del Ecuador, 2018–2022 · degree awarded 2024", "Arquitectura, Universidad Central del Ecuador, 2018–2022 · título 2024")],
-    [L("Contact", "Contacto"), `${EMAIL} · ${PHONE}`],
+    [L("Contact", "Contacto"), `<a href="mailto:${EMAIL}">${EMAIL}</a> · ${PHONE} · <a href="https://planetarecreo1305-star.github.io/portfolio/">Portfolio online</a>`],
   ].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
 
 const experience = () =>
@@ -225,7 +231,7 @@ const CASES = {
     out: ["Exterior and interior visualizations · typical floor plan", "Visualizaciones exteriores e interiores · planta tipo"] },
   "residencia-zamdel": { img: "media/img/residencia-zamdel-render-01.jpg",
     challenge: ["Privacy toward the street and an open social life toward the garden.", "Privacidad hacia la calle y vida social abierta al jardín."],
-    decision: ["A composed street front; living and dining open at the rear onto terrace and pool.", "Fachada reservada al frente; sala y comedor se abren atrás a terraza y piscina."],
+    decision: ["A composed street front; living and dining open onto a rear terrace.", "Fachada reservada al frente; sala y comedor se abren a una terraza posterior."],
     out: ["Two floor plans · four elevations · 3D visualizations", "Dos plantas · cuatro fachadas · visualizaciones 3D"] },
 };
 const casefile = (p, info) => {
@@ -283,9 +289,9 @@ const digest = (p, blocks, first) => {
 
 /* Cuatro visualizaciones por hoja, cada una con su pie. */
 const quad = (p, list) => list.map((g, n) => {
-  const x = (n % 2) * 50, y = Math.floor(n / 2) * 50;
-  return slot(`${p.id}-g-${g.name}`, x + .15, y + .15, 49.7, 49.7, { src: `media/img/terminal-${g.name}.jpg` }) +
-    `<div class="abs render-cap mini" style="left:${x + 1}%;bottom:${100 - y - 50 + 1.5}%"><h3>${g.t}</h3><p>${g.x}</p></div>`;
+  const x = (n % 2) * 50, y = Math.floor(n / 2) * 50, tall = list.length === 2 ? 100 : 50;
+  return slot(`${p.id}-g-${g.name}`, x + .15, y + .15, 49.7, tall - .3, { src: `media/img/terminal-${g.name}.jpg` }) +
+    `<div class="abs render-cap mini" style="left:${x + 1}%;bottom:${100 - y - tall + 1.5}%"><h3>${g.t}</h3><p>${g.x}</p></div>`;
 }).join("");
 
 const infoPair = (p, pair, first) => pair.map((n, c) => {
@@ -370,7 +376,7 @@ const compactPages = (p, pages, extra, sheets) => {
       L("The cross sets the plan: main entrance, courtyard, circulation axes and platforms. Extrusion gives the volume.", "La cruz define la planta: ingreso, patio, ejes de circulación y andenes. La extrusión da el volumen."),
       [[3, 3, 47], [4, 51, 46]], p.info[6]));
     return [at("pan"), at("open"), volume, chakana, g(["bays", "street", "hall", "platforms"]),
-      at("tall"), g(["mezzanine", "dusk", "estudio-1", "estudio-2"]),
+      at("tall"), g(["mezzanine", "dusk"]),
       d(["planta-alta", "fachada-norte"]), d(["planta-implantacion", "planta-baja"]), d(["fachada-este", "lamina-cortes"]), at("lamina-estructura")];
   }
   const size = extra.blocks.length === 4 ? 2 : 3;
@@ -382,13 +388,21 @@ const compactPages = (p, pages, extra, sheets) => {
   return ["bamboo-paradise", "prizma-tower"].includes(p.id) ? [...front, ...plates, ...stories] : [...front, ...stories, ...plates];
 };
 
+const ROLES = {
+  "casa-imbaya": ["I designed, documented and rendered the house and supervised its construction", "Diseñé, documenté y rendericé la casa y supervisé su obra"],
+  "new-bus-terminal": ["My thesis: I analysed the site, designed the terminal and prepared sketches, drawings and visualizations", "Mi tesis: analicé el sitio, diseñé la terminal y preparé bocetos, planos y visualizaciones"],
+  "residencia-zamdel": ["I designed the house, modelled it in 3D and rendered it, with two floor plans and four elevations", "Diseñé la casa, la modelé en 3D y la rendericé, con dos plantas y cuatro fachadas"],
+  "marea-verde": ["I designed two lofts linked by a boardwalk, modelled and rendered them", "Diseñé dos lofts unidos por una pasarela, los modelé y rendericé"],
+  "prizma-tower": ["I designed the mixed-use building, modelled it in 3D and rendered it", "Diseñé el edificio de uso mixto, lo modelé en 3D y lo rendericé"],
+  "residencia-entre-bosques": ["I designed the single-level house, modelled it and rendered it", "Diseñé la casa de una planta, la modelé y la rendericé"],
+  "tropical-plaza": ["I designed the bamboo-roofed retail concept, modelled it and rendered it", "Diseñé el concepto comercial con cubierta de bambú, lo modelé y lo rendericé"],
+  "bamboo-paradise": ["I designed the guadua retreat, modelled it and rendered it", "Diseñé el refugio de guadúa, lo modelé y lo rendericé"],
+};
 /* "core" marca las páginas del PDF corto para reclutadores. */
 const project = (p, i) => {
-  const core = SHORT.includes(p.id);
+  const core = CASES[p.id] !== undefined; // proyectos con ficha de caso
   const extra = window.STORY[p.id];
-  const role = p.id === "casa-imbaya"
-    ? L("Design, documentation, rendering and site supervision", "Diseño, proyecto, renders y dirección de obra")
-    : L("Design, 3D modeling and rendering", "Diseño, modelado 3D y renders");
+  const role = pick(ROLES[p.id] || ["I designed, modelled in 3D and rendered the project", "Diseñé, modelé en 3D y rendericé el proyecto"]);
   const info = { ...p, meta: p.meta.map((row, n) => (n === 0 ? [row[0], role] : row)) };
   // Prizma: sin área ni planta baja hasta verificar esa lámina (calles que no son de Papallacta)
   if (p.id === "prizma-tower") info.meta = info.meta.filter(([, v]) => v !== "190 m²");
@@ -454,38 +468,98 @@ const process_ = () =>
 const closing = () => {
   const facts = [
     [L("Name", "Nombre"), "José Miguel Reina Delgado"],
-    [L("Profile", "Perfil"), L("Architectural Visualization Specialist · 3D Artist · Architectural Designer", "Especialista en visualización arquitectónica · Artista 3D · Diseñador arquitectónico")],
+    [L("Profile", "Perfil"), L("Architectural Designer · Visualization Specialist · 3D Modeling & CAD Drafting", "Especialista en visualización arquitectónica · Artista 3D · Diseñador arquitectónico")],
     [L("Education", "Título"), L("Architecture, Universidad Central del Ecuador, 2018–2022 · degree awarded 2024", "Arquitectura, Universidad Central del Ecuador, 2018–2022 · título 2024")],
     [L("Experience", "Trayectoria"), L("Construction supervision · architectural visualization", "Supervisión de obra · visualización arquitectónica")],
-    [L("Software", "Software"), "SketchUp · AutoCAD · Lumion · Enscape · V-Ray · Photoshop"],
+    [L("Software", "Software"), "SketchUp · Revit · AutoCAD · Lumion · Enscape · V-Ray · Photoshop"],
     [L("Languages", "Idiomas"), L("Spanish (native) · English (conversational)", "Español (nativo) · Inglés (conversacional)")],
   ];
   const links = [
     [L("Email", "Correo"), EMAIL, `mailto:${EMAIL}`],
     ["WhatsApp", PHONE, `https://wa.me/${PHONE.replace(/\D/g, "")}`],
     [L("Phone", "Teléfono"), PHONE, `tel:${PHONE.replace(/\s/g, "")}`],
-    [L("Location", "Ubicación"), "Quito, Ecuador · UTC−5", "https://www.google.com/maps/search/?api=1&query=Quito%2C+Ecuador"],
-    [L("Résumé", "Hoja de vida"), L("View my CV online", "Ver mi CV en línea"), "media/CV-Jose-Miguel-Reina.pdf"],
-    [L("Résumé", "Hoja de vida"), L("Download CV (PDF)", "Descargar CV (PDF)"), "media/CV-Jose-Miguel-Reina.pdf", "download"],
+    [L("Location", "Ubicación"), "Chone, Ecuador · UTC−5", "https://www.google.com/maps/search/?api=1&query=Chone%2C+Ecuador"],
+    [L("ATS Resume", "CV ATS"), L("One column, plain text (PDF)", "Una columna, solo texto (PDF)"), "media/CV-Jose-Miguel-Reina.pdf"],
+    [L("Visual Resume", "CV visual"), L("Editorial version with photo (PDF)", "Versión editorial con foto (PDF)"), "media/CV-Jose-Miguel-Reina-Visual.pdf"],
   ];
   return slot("v7-face", 0, 0, 36, 100, DATA.profile) +
     `<div class="abs card" style="left:36%;top:0;width:64%;height:100%">` +
-    `<div class="eyebrow">${L("Available for remote work", "Disponible para trabajo remoto")}</div>` +
+    `<div class="eyebrow">${L("On-site: full-time · Remote: 20–30 h/week", "Presencial: tiempo completo · Remoto: 20–30 h/semana")}</div>` +
     text("v7-thanks", L("Thank you. It will always be a pleasure to work together.", "Gracias. Siempre será un gusto trabajar juntos."), "h2", "card-title") +
     `<dl class="card-facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>` +
     `<div class="card-links">${links.map(([k, v, href, mode]) => `<a href="${href}" ${mode || 'target="_blank" rel="noopener"'}><b>${k}</b><span>${v}</span></a>`).join("")}</div>` +
     `</div>`;
 };
 
-const PAGES = [
+/* ---------- Versión para reclutador ---------- */
+const rcText = (l, t, w, h, inner, cls = "") => `<div class="abs rc ${cls}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%">${inner}</div>`;
+const rcHead = (eyebrow, title) => `<div class="eyebrow">${eyebrow}</div><h2>${title}</h2>`;
+const rcFacts = rows => `<dl>${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
+const shot = (id, l, t, w, h, src, contain) => slot(`rc-${id}`, l, t, w, h, { src: `media/img/${src}.jpg`, contain });
+
+const recruiterPages = () => {
+  const T = (n, en, es) => `${L("Case 01 · Bus terminal, Otavalo", "Caso 01 · Terminal terrestre, Otavalo")} · ${n}/6 · ${L(en, es)}`;
+  const casa = DATA.projects.find(p => p.id === "casa-imbaya");
+  const list = [
+    { html: cover() }, { html: glance() },
+    { id: "new-bus-terminal", html: shot("aerial", 0, 0, 62, 100, "terminal-aerial") + rcText(62, 0, 38, 100,
+      rcHead(T(1, "Context", "Contexto"), L("New Bus Terminal", "Nuevo Terminal Terrestre")) +
+      `<p>${L("This is my undergraduate thesis at Universidad Central del Ecuador (2023). Otavalo's existing terminal sat next to the historic centre without enough capacity: buses and pedestrians shared local streets, with no proper waiting areas or platforms. I set out to reorganise regional transport and give the city a civic plaza.", "Es mi tesis de grado en la Universidad Central del Ecuador (2023). La terminal existente de Otavalo estaba junto al centro histórico y sin capacidad suficiente: buses y peatones compartían las calles, sin salas de espera ni andenes adecuados. Me propuse reordenar el transporte regional y dar a la ciudad una plaza cívica.")}</p>` +
+      rcFacts([[L("Status", "Estado"), L("Academic proposal, unbuilt", "Propuesta académica, no construida")], [L("Site", "Terreno"), "50,000 m²"],
+        [L("My contribution", "Mi aporte"), L("Site analysis, architectural design, sketches, drawings, visualizations", "Análisis del sitio, diseño, bocetos, planos, visualizaciones")], [L("Tools", "Herramientas"), L("SketchUp · Revit · Photoshop · AI-assisted visualization", "SketchUp · Revit · Photoshop · visualización asistida por IA")]]), "side") },
+    { html: shot("b1", .5, 2, 22, 96, "terminal-boceto-1", true) + shot("b2", 23, 2, 44, 96, "terminal-boceto-3", true) + rcText(68, 0, 32, 100,
+      rcHead(T(2, "Site and concept", "Sitio y concepto"), L("Site, chakana and form", "Sitio, chakana y forma")) +
+      `<p>${L("I compared three sites on ten variables, including access, topography, risks, area and infrastructure, and chose about 50,000 m² with better slopes, utilities and road links on the Pan-American North highway.", "Comparé tres terrenos con diez variables, entre ellas accesos, topografía, riesgos, área e infraestructura, y elegí unos 50.000 m² con mejores pendientes, servicios y vías sobre la Panamericana Norte.")}</p>` +
+      `<p>${L("For the form I reinterpreted the chakana, the Andean stepped cross: I split it into planes and reconnected it around an open centre that became the courtyard.", "Para la forma reinterpreté la chakana, la cruz escalonada andina: la dividí en planos y la reconecté en torno a un centro libre que se volvió el patio.")}</p>` +
+      `<p>${L("I then developed the volume step by step: a proportional grid, circulation axes through the courtyard and an extrusion that follows the programme.", "Luego desarrollé el volumen por pasos: una malla de proporción, ejes de circulación por el patio y una extrusión según el programa.")}</p>`, "side") },
+    { html: shot("site", 0, 0, 66, 100, "terminal-planta-implantacion", true) + rcText(66, 0, 34, 100,
+      rcHead(T(3, "Site plan and circulation", "Implantación y circulación"), L("Two movement systems", "Dos sistemas de movimiento")) +
+      `<p>${L("I planned passenger and bus circulation separately to reduce conflicts.", "Planifiqué por separado la circulación de pasajeros y de buses para reducir conflictos.")}</p>` +
+      rcFacts([[L("Passengers", "Pasajeros"), L("Entrance → information → tickets → waiting → platform", "Ingreso → información → boletería → espera → andén")],
+        [L("Buses", "Buses"), L("Entry → manoeuvring → drop-off → boarding → exit", "Ingreso → maniobra → desembarco → embarque → salida")],
+        [L("Arrival", "Llegada"), L("Cars and pedestrians from the front, through parking and gardens; bus yard behind", "Autos y peatones por el frente, entre parqueos y jardines; patio de buses atrás")]]), "side") },
+    { html: shot("ground", .5, 0, 49, 74, "terminal-planta-baja", true) + shot("upper", 50.5, 0, 49, 74, "terminal-planta-alta", true) +
+      rcText(0, 75, 50, 25, rcHead(T(4, "Floor plans", "Plantas"), L("Ground floor +0.80", "Planta baja +0,80")) + `<p>${L("I organised entrance, ticket offices, waiting halls and platforms around one central courtyard, so people orient themselves from a single space.", "Organicé ingreso, boleterías, salas de espera y andenes alrededor de un patio central, para orientarse desde un solo espacio.")}</p>`) +
+      rcText(50, 75, 50, 25, rcHead("&nbsp;", L("Upper floor +5.00", "Planta alta +5,00")) + `<p>${L("I placed shops, a food court and offices around the courtyard void.", "Ubiqué locales, patio de comidas y oficinas alrededor del vacío del patio.")}</p>`) },
+    { html: shot("sections", .5, 0, 49, 74, "terminal-lamina-cortes", true) + shot("north", 50.5, 0, 49, 37, "terminal-fachada-norte-crop", true) + shot("east", 50.5, 37, 49, 37, "terminal-fachada-este-crop", true) +
+      rcText(0, 75, 50, 25, rcHead(T(5, "Sections and elevations", "Cortes y fachadas"), L("Sections B-B and C-C", "Cortes B-B y C-C")) + `<p>${L("I developed two levels on a mostly 8 m grid, with a steel frame on reinforced-concrete footings.", "Desarrollé dos niveles sobre una retícula mayormente de 8 m, con estructura metálica sobre zapatas de hormigón armado.")}</p>`) +
+      rcText(50, 75, 50, 25, rcHead("&nbsp;", L("North and east elevations", "Fachadas norte y este")) + `<p>${L("I used white frames, vertical louvres and brick-toned panels to break the long front into smaller volumes.", "Usé marcos blancos, quiebrasoles verticales y paneles color ladrillo para dividir el frente largo en volúmenes menores.")}</p>`) },
+    { html: shot("street", 0, 0, 100, 58, "terminal-street") + shot("bays", 0, 58.4, 34.8, 41.6, "terminal-bays") + shot("dusk", 35.2, 58.4, 34.8, 41.6, "terminal-dusk") +
+      rcText(70, 58, 30, 42, rcHead(T(6, "Proposal", "Propuesta"), L("One legible civic building", "Un edificio cívico legible")) +
+      `<p>${L("Transport, waiting, commerce and a public plaza share one courtyard building. The images are AI-assisted concept visualizations; the drawings govern layout and dimensions.", "Transporte, espera, comercio y plaza pública comparten un edificio con patio. Las imágenes son visualizaciones conceptuales asistidas por IA; los planos mandan en distribución y medidas.")}</p>`, "side") },
+    { id: "casa-imbaya", html: shot("casa", 0, 0, 62, 100, "casa-imbaya-hero") + rcText(62, 0, 38, 100,
+      rcHead(L("Case 02 · Built work", "Caso 02 · Obra construida"), "Casa Imbaya") +
+      `<p>${L("I designed, documented and rendered this house and supervised its construction. On a sloping Andean site with a cool climate, I set three levels with balconies and large openings to the landscape, a double-height living space with a stone fireplace, exposed brick, a timber roof and a stone base.", "Diseñé, documenté y rendericé esta casa y supervisé su obra. En un terreno andino en pendiente y de clima frío planteé tres niveles con balcones y grandes vanos al paisaje, un área social de doble altura con chimenea de piedra, ladrillo visto, cubierta de madera y zócalo de piedra.")}</p>` +
+      rcFacts([[L("Location", "Ubicación"), "Otavalo, Ecuador · 335 m²"], [L("Built", "Obra"), L("March 4 – December 20, 2024", "4 de marzo – 20 de diciembre de 2024")],
+        [L("Tools", "Herramientas"), "SketchUp · Revit · AutoCAD · Lumion · Enscape · V-Ray"]]), "side") },
+    { html: compare(casa) },
+    { html: shot("o2", 0, 0, 34.8, 49.6, "imbaya/obra-02-montaje-estructura") + shot("o5", 35.2, 0, 34.8, 49.6, "imbaya/obra-05-losa-entrepiso") +
+      shot("o4", 0, 50.4, 34.8, 49.6, "imbaya/obra-04-mamposteria-ladrillo") + shot("o10", 35.2, 50.4, 34.8, 49.6, "imbaya/obra-10-balcon-social") + rcText(70, 0, 30, 100,
+      rcHead(L("Case 02 · On site", "Caso 02 · En obra"), L("From drawings to the finished house", "Del plano a la casa terminada")) +
+      `<p>${L("On site I checked progress and build quality through steel frame erection, the upper-floor slab over welded wire mesh, brick infill and finishes.", "En obra controlé el avance y la calidad: montaje de la estructura metálica, losa de entrepiso sobre malla electrosoldada, mampostería de ladrillo y acabados.")}</p><p>${L("These four images are real site photographs.", "Las cuatro imágenes son fotografías reales de obra.")}</p>`, "side") },
+    { id: "residencia-zamdel", html: shot("zplan", 0, 0, 68, 100, "residencia-zamdel-planta", true) + rcText(68, 0, 32, 100,
+      rcHead(L("Case 03 · Design visualization", "Caso 03 · Visualización de diseño"), "Residencia Zamdel") +
+      `<p>${L("I designed, modelled and rendered this house. I kept study, hall and garage toward the street and opened living, dining and kitchen to a rear terrace, with three bedrooms and a family room upstairs.", "Diseñé, modelé y rendericé esta casa. Dejé estudio, hall y garaje hacia la calle y abrí sala, comedor y cocina hacia una terraza posterior; arriba, tres dormitorios y una sala familiar.")}</p>` +
+      rcFacts([[L("Location", "Ubicación"), "Cumbayá, Quito · 437 m²"], [L("Year", "Año"), "2025"], [L("Tools", "Herramientas"), "SketchUp · Revit · AutoCAD · Lumion · Enscape · V-Ray"]]), "side") },
+    { html: shot("zelev", 0, 0, 58, 74, "residencia-zamdel-fachadas", true) + shot("zfront", 58.4, 0, 41.6, 49.6, "residencia-zamdel-poster") + shot("zrear", 58.4, 50.4, 41.6, 49.6, "residencia-zamdel-render-02") +
+      rcText(0, 75, 58, 25, rcHead(L("Case 03 · Drawings and views", "Caso 03 · Planos y vistas"), L("Four elevations, matching views", "Cuatro fachadas y vistas que coinciden")) +
+      `<p>${L("Front: carport, timber louvres and planters. Rear: full-height glazing to living and dining.", "Frente: cochera, lamas de madera y jardineras. Atrás: ventanales de piso a techo en sala y comedor.")}</p>`) },
+    { html: closing() },
+  ];
+  return list.map(page => ({ ...page, core: true }));
+};
+
+const PAGES = SHORT_MODE ? recruiterPages() : [
   { html: cover(), core: true }, { html: glance(), core: true }, { html: about() }, { html: "" }, { html: experience(), core: true },
   ...DATA.projects.flatMap(project),
   { html: process_(), tail: true }, { html: closing(), core: true },
 ];
 
-const starts = DATA.projects.map(p => PAGES.findIndex(page => page.id === p.id) + 1);
-const lastProjectPage = PAGES.findIndex(page => page.tail);
-PAGES[3].html = contents(starts.map((from, i) => `${from}–${i + 1 < starts.length ? starts[i + 1] - 1 : lastProjectPage}`));
+if (!SHORT_MODE) {
+  const starts = DATA.projects.map(p => PAGES.findIndex(page => page.id === p.id) + 1);
+  const lastProjectPage = PAGES.findIndex(page => page.tail);
+  PAGES[3].html = contents(starts.map((from, i) => `${from}–${i + 1 < starts.length ? starts[i + 1] - 1 : lastProjectPage}`));
+}
 
 const book = document.getElementById("book");
 book.innerHTML = PAGES.map(({ html, id, cls }, i) =>
@@ -555,8 +629,9 @@ function show(el, record) {
   el.dataset.kind = !full || own || /profile|process|\.mp4/.test(src) ? ""
     : /\/obra-/.test(src) ? L("Site photograph", "Fotografía de obra")
     : /tesis-/.test(src) ? L("Thesis material", "Material de tesis")
-    : /terminal-|new-bus/.test(src) && !/boceto|planta|fachada|lamina/.test(src) ? L("Concept visualization", "Visualización conceptual")
+    : /terminal-|new-bus/.test(src) && !/boceto|planta|fachada|lamina/.test(src) ? L("AI-assisted concept visualization", "Visualización conceptual asistida por IA")
     : /boceto/.test(src) ? L("Process sketch", "Boceto de proceso")
+    : /terminal-(planta|fachada|lamina)/.test(src) ? L("Original thesis drawing", "Plano original de tesis")
     : /planta|fachada|lamina|esquema/.test(src) ? L("Presentation drawing", "Dibujo de presentación")
     : L("3D visualization", "Visualización 3D");
   el.classList.toggle("contain", full && contain);
@@ -575,7 +650,9 @@ function show(el, record) {
   const img = new Image();
   img.src = PHONE_VIEW && !own ? url.replace("media/img/", "media/small/") : url;
   img.onerror = () => { img.onerror = null; img.src = url; };
-  img.alt = "";
+  const owner = DATA.projects.find(p => url.includes(p.id) || el.dataset.id.startsWith(p.id));
+  const file = url.split("/").pop().replace(/\.\w+$/, "").replace(/[-_]+/g, " ");
+  img.alt = /profile/.test(url) ? "José Miguel Reina" : [el.dataset.kind, owner?.title, file].filter(Boolean).join(" · ");
   img.decoding = "async";
   img.loading = "lazy";
   el.append(img);

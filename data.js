@@ -19,7 +19,7 @@ window.NOVA = {
      ],
      [
       "Tools",
-      "SketchUp, AutoCAD, Lumion, Enscape, V-Ray"
+      "SketchUp, Revit, AutoCAD, Lumion, Enscape, V-Ray"
      ],
      [
       "Status",
@@ -126,7 +126,7 @@ window.NOVA = {
      ],
      [
       "Tools",
-      "SketchUp, AutoCAD, Lumion, Enscape, V-Ray"
+      "SketchUp, Revit, AutoCAD, Lumion, Enscape, V-Ray"
      ],
      [
       "Status",
@@ -222,7 +222,7 @@ window.NOVA = {
      ],
      [
       "Tools",
-      "SketchUp, AutoCAD, Lumion, Enscape, V-Ray"
+      "SketchUp, Revit, AutoCAD, Lumion, Enscape, V-Ray"
      ],
      [
       "Status",
@@ -322,7 +322,7 @@ window.NOVA = {
      ],
      [
       "Tools",
-      "SketchUp, AutoCAD, Lumion, Enscape, V-Ray"
+      "SketchUp, Revit, AutoCAD, Lumion, Enscape, V-Ray"
      ],
      [
       "Status",
@@ -472,7 +472,7 @@ window.NOVA = {
      ],
      [
       "Tools",
-      "SketchUp, AutoCAD, Lumion, Enscape, V-Ray"
+      "SketchUp, Revit, AutoCAD, Lumion, Enscape, V-Ray"
      ],
      [
       "Status",
@@ -545,7 +545,7 @@ window.NOVA = {
       "src": "media/img/residencia-zamdel-fachadas.jpg",
       "r": 1.516,
       "title": "Sheet — Elevations and materiality",
-      "text": "The elevations of Residencia Zamdel, alongside the materiality board, explain the interplay of volumes and textures that defines the house from all four sides, without losing its relationship to the patio and the pool."
+      "text": "The elevations of Residencia Zamdel, alongside the materiality board, explain the interplay of volumes and textures that defines the house from all four sides, without losing its relationship to the patio."
      }
     ],
     "works": [],
@@ -563,7 +563,7 @@ window.NOVA = {
      ],
      [
       "Tools",
-      "SketchUp, AutoCAD, Lumion, Enscape, V-Ray"
+      "SketchUp, Revit, AutoCAD, Lumion, Enscape, V-Ray"
      ],
      [
       "Status",
@@ -675,7 +675,7 @@ window.NOVA = {
      ],
      [
       "Tools",
-      "SketchUp, AutoCAD, Lumion, Enscape, V-Ray"
+      "SketchUp, Revit, AutoCAD, Lumion, Enscape, V-Ray"
      ],
      [
       "Status",
@@ -779,7 +779,7 @@ window.NOVA = {
    {
     "n": "03",
     "title": "Construction Documents",
-    "text": "Coordinated architectural, structural and MEP drawings for permitting and construction."
+    "text": "Coordinated architectural drawings for permitting and construction."
    },
    {
     "n": "04",
@@ -801,7 +801,7 @@ window.NOVA = {
      ],
      [
       "Herramientas",
-      "SketchUp, AutoCAD, Lumion, Enscape, V-Ray"
+      "SketchUp, Revit, AutoCAD, Lumion, Enscape, V-Ray"
      ],
      [
       "Estado",
@@ -908,7 +908,7 @@ window.NOVA = {
      ],
      [
       "Herramientas",
-      "SketchUp, AutoCAD, Lumion, Enscape, V-Ray"
+      "SketchUp, Revit, AutoCAD, Lumion, Enscape, V-Ray"
      ],
      [
       "Estado",
@@ -1004,7 +1004,7 @@ window.NOVA = {
      ],
      [
       "Herramientas",
-      "SketchUp, AutoCAD, Lumion, Enscape, V-Ray"
+      "SketchUp, Revit, AutoCAD, Lumion, Enscape, V-Ray"
      ],
      [
       "Estado",
@@ -1104,7 +1104,7 @@ window.NOVA = {
      ],
      [
       "Herramientas",
-      "SketchUp, AutoCAD, Lumion, Enscape, V-Ray"
+      "SketchUp, Revit, AutoCAD, Lumion, Enscape, V-Ray"
      ],
      [
       "Estado",
@@ -1254,7 +1254,7 @@ window.NOVA = {
      ],
      [
       "Herramientas",
-      "SketchUp, AutoCAD, Lumion, Enscape, V-Ray"
+      "SketchUp, Revit, AutoCAD, Lumion, Enscape, V-Ray"
      ],
      [
       "Estado",
@@ -1327,7 +1327,7 @@ window.NOVA = {
       "src": "media/img/residencia-zamdel-fachadas.jpg",
       "r": 1.516,
       "title": "Lámina — Fachadas y materialidad",
-      "text": "Las fachadas de Residencia Zamdel, junto al cuadro de materialidad, explican el juego de volúmenes y texturas que define la casa desde sus cuatro caras, sin perder la relación con el patio y la piscina."
+      "text": "Las fachadas de Residencia Zamdel, junto al cuadro de materialidad, explican el juego de volúmenes y texturas que define la casa desde sus cuatro caras, sin perder la relación con el patio."
      }
     ],
     "works": [],
@@ -1345,7 +1345,7 @@ window.NOVA = {
      ],
      [
       "Herramientas",
-      "SketchUp, AutoCAD, Lumion, Enscape, V-Ray"
+      "SketchUp, Revit, AutoCAD, Lumion, Enscape, V-Ray"
      ],
      [
       "Estado",
@@ -1457,7 +1457,7 @@ window.NOVA = {
      ],
      [
       "Herramientas",
-      "SketchUp, AutoCAD, Lumion, Enscape, V-Ray"
+      "SketchUp, Revit, AutoCAD, Lumion, Enscape, V-Ray"
      ],
      [
       "Estado",

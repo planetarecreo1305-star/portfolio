@@ -24,7 +24,10 @@
   const select = nav.querySelector("select");
   const output = nav.querySelector("output");
 
-  const sections = [
+  const short = [
+    [0, L("Cover", "Portada")], [2, L("Bus terminal, Otavalo", "Terminal de Otavalo")], [8, "Casa Imbaya"], [11, "Residencia Zamdel"], [13, L("Contact", "Contacto")],
+  ];
+  const sections = params.has("short") ? short : [
     [0, L("Cover", "Portada")],
     [1, L("At a glance", "Resumen en 30 segundos")],
     [2, L("About me", "Sobre mí")],
@@ -424,7 +427,7 @@
     });
     body.append(el("h2", "", L("More", "Más")), chips(sections.filter(([i]) => i > projects.at(-1))));
     const files = el("div", "menu-row");
-    [["media/CV-Jose-Miguel-Reina.pdf", L("View CV", "Ver CV")], ["pdf/Jose-Miguel-Reina-Portfolio-Short.pdf", L("Recruiter PDF", "PDF para reclutador")]].forEach(([href, text]) => {
+    [["media/CV-Jose-Miguel-Reina.pdf", L("ATS Resume", "CV ATS")], ["media/CV-Jose-Miguel-Reina-Visual.pdf", L("Visual Resume", "CV visual")], ["pdf/Jose-Miguel-Reina-Portfolio-Short.pdf", L("Recruiter PDF", "PDF para reclutador")]].forEach(([href, text]) => {
       const a = el("a", "chip", text);
       a.href = href;
       a.target = "_blank";

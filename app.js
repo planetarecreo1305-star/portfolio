@@ -81,7 +81,7 @@ const experience = () =>
   `<ol class="jobs">${[
     [L("Mar 2023 – Present", "mar 2023 – hoy"), L("Independent Architectural Design & Visualization", "Diseño y visualización independiente"), L("Self-employed · remote", "Independiente · remoto"),
       L("SketchUp models, renderings and drawings; remote work for U.S. clients since 2024.", "Modelos SketchUp, renders y planos; trabajo remoto para clientes de EE. UU. desde 2024.")],
-    ["2024 – 2025", L("Civil Works Resident", "Residente de obra civil"), "Consorcio RBMJ",
+    [L("2024 – Present", "2024 – hoy"), L("Civil Works Resident", "Residente de obra civil"), "Consorcio RBMJ",
       L("Road work budgeting and earthworks supervision; support inspecting roads and sewerage.", "Presupuesto de rubros viales y supervisión de movimiento de tierras; apoyo en fiscalización de vías y alcantarillado.")],
     [L("Nov 2023 – Feb 2024", "nov 2023 – feb 2024"), L("Public Works Inspector", "Fiscalizador de obras"), "GAD Municipal de Chone",
       L("Verified quantities for progress payments, tracked schedules and prepared design proposals.", "Verificación de cantidades para planillas, seguimiento de avance y propuestas.")],
